@@ -4,7 +4,7 @@
    la page est masquée et l'on tente d'ouvrir le site en pleine page.
    Ne s'applique qu'au domaine officiel (pas à l'aperçu Claude). */
 (function () {
-  var official = /(^|\.)github\.io$/.test(location.hostname);
+  var official = /(^|\.)(github\.io|vercel\.app)$/.test(location.hostname);
   if (!official || window.top === window.self) return;
   document.documentElement.style.visibility = 'hidden';
   try { window.top.location.replace(window.self.location.href); } catch (e) { /* bloqué par le cadre : la page reste masquée */ }
