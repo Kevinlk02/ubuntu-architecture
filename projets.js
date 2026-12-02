@@ -80,7 +80,7 @@ const FONDATEURS = [
   {
     nom: "Kouawo Kevin",
     role: "Co-fondateur — Concepteur en architecture",
-    photo: "img/team-kevin.webp",
+    photo: "img/team-kevin-v2.webp",
     citation: "Construire, c'est relier : la terre à la lumière, la mémoire au présent, et chaque personne à celles qui l'entourent.",
     bio: "Une architecture qui raconte une histoire : la terre, la brique, le claustra et les motifs réinterprétés dans des espaces contemporains, chaleureux et incarnés."
   },
