@@ -25,6 +25,16 @@ const PROJECTS = [
     desc: "L'histoire de la Villa L commence par un ancrage profond dans son environnement. Posée sur une pente verdoyante à Kpalimé, la maison affirme sa présence par des volumes géométriques bas où s'entremêlent murs en pisé, vastes baies vitrées et une imposante colonne en pierre. Ce dialogue entre nature et modernité se poursuit à l'intérieur, pensé comme un véritable voyage sensoriel."
   },
   {
+    id: 'lawson', name: 'Maison Lawson', type: 'Maison familiale R+4 — Aného, Togo',
+    cover: 'img/lawson-1', images: range('lawson', 8), illus: [],
+    desc: "Une maison de famille qui grandit en hauteur. Sur cinq niveaux, la Maison Lawson empile ses terrasses autour d'un patio ouvert sur le ciel, où le claustra azikpe, motif du tabouret royal, dessine au sol des ombres changeantes. Chaque étage est ceint d'un balcon blanc dont l'allège monte puis redescend en courbe, sur un rythme différent à chaque niveau, comme une vague qui traverse la façade terracotta. Au rez-de-chaussée, la cour accueille une piscine entre hauts murs ocre ; tout en haut, le toit familial réunit salle commune, mur de la mémoire et apatam sous un auvent blanc."
+  },
+  {
+    id: 'eglise', name: 'Église Le Creux', type: 'Lieu de culte — Lomé, Togo',
+    cover: 'img/eglise-1', images: range('eglise', 10), illus: [],
+    desc: "Deux voiles de béton brut, pliés en facettes comme une pierre taillée, s'élèvent jusqu'à vingt-cinq mètres sans jamais se toucher. Entre eux, une fente de lumière court sur tout le faîtage et se replie à chaque extrémité : côté parvis, elle devient l'entrée ; côté chœur, elle s'ouvre derrière une grande croix de béton dressée à contre-jour. À l'intérieur, la lumière tombe d'en haut sur quelque quatre cents places en chêne. Le chœur reprend le langage du bâtiment : un autel de pierre blanche aux ailes chanfreinées, des lames de chêne en escalier et un ambon à facettes dont le pupitre s'ouvre comme un livre. L'église est posée sur un plateau, au milieu d'un parc vallonné."
+  },
+  {
     id: 'terracotta', name: 'Chambre Terracotta', type: 'Architecture intérieure',
     cover: 'img/terracotta-1', images: range('terracotta', 9), illus: ['img/illus-2'],
     desc: "Un sanctuaire né de la terre, pensé comme un refuge d'ancrage et de sérénité. Murs et sol fusionnent dans une teinte ocre ; un lit aux lignes épurées semble creusé à même le sol. La lumière naturelle, filtrée par un vaste claustra géométrique, crée une frontière poreuse avec l'extérieur, tandis que des masques traditionnels blancs veillent silencieusement. Une ode poétique où le minimalisme contemporain dialogue avec l'artisanat."
