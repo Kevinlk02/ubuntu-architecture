@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="$lang$">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title$</title>
+$for(author)$<meta name="author" content="$author$">
+$endfor$
+<link rel="stylesheet" href="styles/fonts/fonts.css">
+<link rel="stylesheet" href="styles/livre.css">
+</head>
+<body class="$if(finale)$finale$else$travail$endif$">
+
+$if(couverture)$
+<section class="couverture">
+  <img src="$couverture$" alt="Couverture">
+</section>
+$endif$
+
+<section class="page-titre">
+  <p class="collection">$collection$</p>
+  <h1 class="titre-livre">$title$</h1>
+  $if(subtitle)$<p class="sous-titre-livre">$subtitle$</p>$endif$
+  <p class="auteurs">$for(author)$$author$$sep$ · $endfor$</p>
+  $if(edition)$<p class="edition">$edition$ — $annee$</p>$endif$
+</section>
+
+<nav class="sommaire" id="sommaire">
+  <h2>Sommaire</h2>
+  $table-of-contents$
+</nav>
+
+<main>
+$body$
+</main>
+
+</body>
+</html>

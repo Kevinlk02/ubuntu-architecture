@@ -1,0 +1,295 @@
+/* ═══════════════════════════════════════════════════════════════
+   UBUNTU ARCHITECTURE — Feuille de style du livre (PDF + aperçu HTML)
+   Format : 210 × 280 mm (rapport 3:4, identique aux posters)
+   Voir docs/charte-graphique.md pour les règles d'usage.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Palette — tirée des posters et du site */
+  --encre:   #121110;  /* texte, dessins noir et blanc */
+  --papier:  #F6F1E7;  /* fond de page (papier crème) */
+  --blanc:   #FFFDF8;
+  --nuit:    #15304F;  /* titres des posters */
+  --terre:   #B5652B;  /* terracotta, bas-reliefs, latérite */
+  --argile:  #A9471F;  /* argile du site */
+  --orange:  #E2570B;  /* accent de la marque — avec parcimonie */
+  --sable:   #E8C98B;
+  --lagune:  #2B8BA3;
+  --palme:   #4F7D35;
+  --ciel:    #A8D8CC;
+  --gris:    #77706A;
+  --filet:   rgba(18, 17, 16, .18);
+
+  /* Typographie */
+  --titre:   'Archivo', 'Futura', 'Jost', sans-serif;   /* titres larges, capitales */
+  --serif:   'Instrument Serif', 'Georgia', serif;      /* accroches, citations */
+  --texte:   'Manrope', 'Helvetica Neue', sans-serif;   /* texte courant */
+}
+
+/* ─── Pages ─────────────────────────────────────────────────── */
+@page {
+  size: 210mm 280mm;
+  margin: 22mm 24mm 26mm 24mm;
+  background: var(--papier);
+  @bottom-center {
+    content: counter(page);
+    font: 600 8pt var(--texte);
+    letter-spacing: .12em;
+    color: var(--gris);
+  }
+}
+@page :left  { margin-left: 30mm; margin-right: 22mm;
+  @top-left  { content: "UBUNTU ARCHITECTURE"; font: 600 6.5pt var(--texte); letter-spacing: .35em; color: var(--gris); } }
+@page :right { margin-left: 22mm; margin-right: 30mm;
+  @top-right { content: "BÂTIR L'AFRIQUE"; font: 600 6.5pt var(--texte); letter-spacing: .35em; color: var(--gris); } }
+@page :first { @bottom-center { content: none; } }
+
+/* Pages pleines : posters, planches, couverture */
+@page plein   { margin: 0; @bottom-center { content: none; } @top-left { content: none; } @top-right { content: none; } }
+@page planche { margin: 12mm; @top-left { content: none; } @top-right { content: none; } }
+@page nue     { @bottom-center { content: none; } @top-left { content: none; } @top-right { content: none; } }
+
+/* ─── Base ──────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html { background: var(--papier); }
+body {
+  margin: 0;
+  font-family: var(--texte);
+  font-size: 10.2pt;
+  line-height: 1.58;
+  color: var(--encre);
+  hyphens: auto;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: oldstyle-nums;
+}
+p { margin: 0 0 .7em; orphans: 3; widows: 3; text-align: justify; }
+a { color: inherit; text-decoration: none; }
+em { font-style: italic; }
+strong { font-weight: 600; }
+img { max-width: 100%; display: block; }
+sup { font-size: .7em; line-height: 0; }
+
+/* ─── Titres ────────────────────────────────────────────────── */
+h1, h2, h3, h4 { break-after: avoid; text-align: left; hyphens: none; }
+
+/* Grande partie / pays */
+section.level1 { break-before: page; }
+h1 {
+  font-family: var(--titre);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 40pt;
+  line-height: .92;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  color: var(--nuit);
+  margin: 0 0 6mm;
+}
+/* Section */
+h2 {
+  font-family: var(--titre);
+  font-stretch: 115%;
+  font-weight: 600;
+  font-size: 17pt;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  margin: 10mm 0 4mm;
+  padding-top: 3mm;
+  border-top: 1.2pt solid var(--encre);
+}
+/* Sous-section : serif italique, couleur terre */
+h3 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16pt;
+  line-height: 1.1;
+  color: var(--argile);
+  margin: 7mm 0 2.5mm;
+}
+h4 {
+  font: 600 7.5pt var(--texte);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  margin: 5mm 0 2mm;
+}
+
+/* Surtitre « CHAPITRE 01 », espacé comme « UBUNTU ARCHITECTURE » sur les posters */
+.surtitre {
+  display: block;
+  font: 600 7.5pt var(--texte);
+  letter-spacing: .4em;
+  text-transform: uppercase;
+  color: var(--gris);
+  margin-bottom: 3mm;
+}
+/* Chapeau (paragraphe d'introduction) */
+.chapeau, .chapeau p {
+  font-family: var(--serif);
+  font-size: 15pt;
+  line-height: 1.3;
+  text-align: left;
+  margin-bottom: 6mm;
+}
+
+/* ─── Couverture & page de titre ────────────────────────────── */
+.couverture { page: plein; width: 210mm; height: 280mm; break-after: page; overflow: hidden; }
+.couverture img { width: 100%; height: 100%; object-fit: cover; }
+.page-titre {
+  page: nue; height: 228mm; break-after: page;
+  display: flex; flex-direction: column; justify-content: center; text-align: center;
+}
+.page-titre .collection { font: 600 8pt var(--texte); letter-spacing: .5em; text-transform: uppercase; text-align: center; }
+.page-titre .titre-livre { font-size: 54pt; text-align: center; margin: 8mm 0 4mm; }
+.page-titre .sous-titre-livre { font-family: var(--serif); font-style: italic; font-size: 17pt; text-align: center; color: var(--argile); }
+.page-titre .auteurs, .page-titre .edition { font: 600 8pt var(--texte); letter-spacing: .25em; text-transform: uppercase; text-align: center; color: var(--gris); }
+
+/* ─── Sommaire ──────────────────────────────────────────────── */
+.sommaire { page: nue; break-after: page; }
+.sommaire h2 { border: 0; font-size: 26pt; }
+.sommaire ul { list-style: none; padding: 0; margin: 0; }
+.sommaire > ul > li { margin: 4mm 0 1mm; font: 700 11pt var(--titre); font-stretch: 115%; text-transform: uppercase; }
+.sommaire li li { font: 400 9.5pt var(--texte); text-transform: none; margin: .6mm 0 0 6mm; }
+
+/* ─── Poster pleine page (ouverture de chapitre pays) ───────── */
+.poster {
+  page: plein;
+  break-before: page; break-after: page;
+  width: 210mm; height: 280mm; margin: 0; overflow: hidden;
+}
+.poster figure, .poster p { margin: 0; height: 100%; }
+.poster img { width: 100%; height: 100%; object-fit: cover; }
+.poster figcaption { display: none; }
+
+/* Ouverture d'un pays : « # Togo {.pays} » — grand titre en bas de page,
+   chapeau et fiche d'identité dessous, puis la première section démarre page suivante */
+section.pays > h1 { font-size: 92pt; line-height: .85; margin-top: 118mm; }
+section.pays > section.level2:first-of-type { break-before: page; }
+
+/* ─── Figures ───────────────────────────────────────────────── */
+figure { margin: 6mm 0; break-inside: avoid; }
+figure img { margin: 0 auto; max-height: 190mm; object-fit: contain; }
+figcaption {
+  font: 400 7.8pt/1.45 var(--texte);
+  color: var(--gris);
+  margin-top: 2mm;
+  padding-left: 3mm;
+  border-left: 1.5pt solid var(--terre);
+}
+
+/* Planche : dessin pleine page avec légende (axonométries, coupes, plans) */
+.planche { page: planche; break-before: page; break-after: page; height: 256mm; display: flex; flex-direction: column; }
+.planche figure { flex: 1; margin: 0; display: flex; flex-direction: column; }
+.planche figure img { flex: 1; max-height: 232mm; width: 100%; object-fit: contain; }
+.planche h3 { margin-top: 0; }
+
+/* Deux / trois images côte à côte */
+.duo, .trio { display: grid; gap: 5mm; margin: 6mm 0; break-inside: avoid; }
+.duo { grid-template-columns: 1fr 1fr; }
+.trio { grid-template-columns: 1fr 1fr 1fr; }
+.duo figure, .trio figure { margin: 0; }
+
+/* Légende numérotée d'un dessin annoté (1, 2, 3…) */
+.legende-numerotee ol {
+  columns: 2; column-gap: 8mm;
+  font-size: 8pt; line-height: 1.4;
+  padding-left: 5mm; margin: 2mm 0 0;
+}
+.legende-numerotee li::marker { font-weight: 700; color: var(--terre); }
+
+/* ─── Encadrés ──────────────────────────────────────────────── */
+/* Fiche d'identité (pays ou édifice) : liste de définitions */
+.fiche {
+  break-inside: avoid;
+  margin: 6mm 0;
+  padding: 5mm 6mm;
+  background: var(--blanc);
+  border-top: 3pt solid var(--nuit);
+}
+.fiche h4 { margin-top: 0; color: var(--nuit); }
+.fiche dl { display: grid; grid-template-columns: 38mm 1fr; gap: 1.6mm 5mm; margin: 0; font-size: 8.8pt; }
+.fiche dt { font: 600 7pt var(--texte); letter-spacing: .18em; text-transform: uppercase; color: var(--gris); padding-top: .6mm; }
+.fiche dd { margin: 0; }
+
+/* Climat : même structure, bandeau lagune */
+.climat { break-inside: avoid; margin: 6mm 0; padding: 5mm 6mm; background: color-mix(in srgb, var(--ciel) 35%, var(--blanc)); border-top: 3pt solid var(--lagune); }
+.climat h4 { margin-top: 0; color: var(--lagune); }
+.climat dl { display: grid; grid-template-columns: 38mm 1fr; gap: 1.6mm 5mm; margin: 0; font-size: 8.8pt; }
+.climat dt { font: 600 7pt var(--texte); letter-spacing: .18em; text-transform: uppercase; color: var(--gris); padding-top: .6mm; }
+.climat dd { margin: 0; }
+
+/* Encadré de savoir (« Le saviez-vous », technique, matériau) */
+.encadre { break-inside: avoid; margin: 6mm 0; padding: 5mm 6mm; background: color-mix(in srgb, var(--sable) 45%, var(--blanc)); }
+.encadre h4 { margin-top: 0; color: var(--argile); }
+.encadre p { font-size: 9pt; }
+.encadre dl { display: grid; grid-template-columns: 38mm 1fr; gap: 1.6mm 5mm; margin: 0; font-size: 8.8pt; }
+.encadre dt { font: 600 7pt var(--texte); letter-spacing: .18em; text-transform: uppercase; color: var(--gris); padding-top: .6mm; }
+.encadre dd { margin: 0; }
+
+/* Leçon pour aujourd'hui : ce que l'architecte contemporain peut retenir */
+.lecon { break-inside: avoid; margin: 6mm 0; padding: 4mm 0 4mm 6mm; border-left: 3pt solid var(--orange); }
+.lecon h4 { margin-top: 0; color: var(--orange); }
+
+/* Grande citation */
+.citation { margin: 9mm 6mm; break-inside: avoid; }
+.citation p { font-family: var(--serif); font-size: 19pt; line-height: 1.2; text-align: left; color: var(--nuit); }
+.citation p:last-child { font: 600 7pt var(--texte); letter-spacing: .3em; text-transform: uppercase; color: var(--gris); }
+
+/* Glossaire */
+.glossaire dl { columns: 2; column-gap: 9mm; font-size: 8.8pt; }
+.glossaire dt { font-weight: 700; break-after: avoid; margin-top: 2mm; }
+.glossaire dd { margin: 0; break-inside: avoid; }
+
+/* Bibliographie */
+.bibliographie p, .bibliographie li { font-size: 8.6pt; text-align: left; }
+
+/* Tableaux (données climatiques mensuelles, chronologies) */
+table { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 5mm 0; break-inside: avoid; font-variant-numeric: lining-nums tabular-nums; }
+th { font: 600 6.8pt var(--texte); letter-spacing: .15em; text-transform: uppercase; text-align: left; border-bottom: 1pt solid var(--encre); padding: 1.5mm 1.5mm; }
+td { border-bottom: .4pt solid var(--filet); padding: 1.3mm 1.5mm; }
+
+/* Chronologie */
+.chronologie dl { display: grid; grid-template-columns: 22mm 1fr; gap: 2mm 5mm; font-size: 8.8pt; }
+.chronologie dt { font: 800 10pt var(--titre); font-stretch: 115%; color: var(--terre); }
+.chronologie dd { margin: 0; }
+
+/* ─── Outils de travail (masqués dans l'édition finale) ─────── */
+.a-dessiner {
+  break-inside: avoid;
+  margin: 6mm 0;
+  min-height: 60mm;
+  padding: 8mm;
+  border: 1.2pt dashed var(--terre);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(181,101,43,.06) 6px 12px);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  color: var(--argile);
+}
+.a-dessiner p { text-align: center; margin: 1mm 0; font-size: 8.5pt; }
+.a-dessiner strong { letter-spacing: .35em; font-size: 8pt; }
+.a-dessiner code { font-size: 7pt; color: var(--gris); }
+.planche .a-dessiner, .a-dessiner.planche { min-height: 200mm; }
+.poster .a-dessiner { height: 100%; margin: 0; }
+.a-dessiner-inline { color: var(--argile); font-size: .85em; }
+
+.travail .a-verifier { background: #FFF1A8; box-shadow: 0 0 0 1px #E8D25A; }
+.travail .note-auteur {
+  break-inside: avoid;
+  margin: 4mm 0; padding: 3mm 4mm;
+  background: #FCE4EC; border-left: 3pt solid #D81B60;
+  font-size: 8.5pt;
+}
+.travail .note-auteur::before { content: "NOTE D'AUTEUR"; display: block; font: 700 6.5pt var(--texte); letter-spacing: .3em; color: #D81B60; margin-bottom: 1mm; }
+
+/* ─── Aperçu écran (le navigateur affiche les pages comme un livre) ─ */
+@media screen {
+  body { max-width: 210mm; margin: 0 auto; padding: 12mm 0 40mm; }
+  main > section, .page-titre, .sommaire, .couverture, .poster {
+    background: var(--papier);
+  }
+  .couverture, .poster { margin: 0 auto 10mm; box-shadow: 0 6px 30px rgba(0,0,0,.18); }
+  section.level1 { padding: 22mm 24mm; margin-bottom: 10mm; box-shadow: 0 6px 30px rgba(0,0,0,.12); }
+  .page-titre, .sommaire { padding: 22mm 24mm; margin-bottom: 10mm; box-shadow: 0 6px 30px rgba(0,0,0,.12); }
+  section.level1 .poster { margin: 10mm -24mm; }
+  html { background: #D9D3C7; }
+}

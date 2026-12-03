@@ -1,0 +1,32 @@
+/* UBUNTU ARCHITECTURE — style EPUB (liseuses) : sobre, la liseuse gère la mise en page */
+@font-face { font-family: 'Archivo'; src: url(../fonts/Archivo-normal-latin-1.woff2); font-weight: 300 900; }
+@font-face { font-family: 'Manrope'; src: url(../fonts/Manrope-latin.woff2); }
+@font-face { font-family: 'Instrument Serif'; src: url(../fonts/InstrumentSerif-normal-latin-5.woff2); }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; src: url(../fonts/InstrumentSerif-italic-latin-3.woff2); }
+
+body { font-family: 'Manrope', sans-serif; line-height: 1.6; color: #121110; }
+p { text-align: justify; hyphens: auto; margin: 0 0 .7em; }
+h1, h2 { font-family: 'Archivo', sans-serif; text-transform: uppercase; color: #15304F; line-height: 1; }
+h1 { font-size: 2.4em; font-weight: 800; margin: 1em 0 .6em; }
+h2 { font-size: 1.3em; font-weight: 600; border-top: 2px solid #121110; padding-top: .3em; margin-top: 1.6em; }
+h3 { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; font-size: 1.4em; color: #A9471F; }
+h4 { font-size: .75em; letter-spacing: .25em; text-transform: uppercase; }
+figure { margin: 1.2em 0; page-break-inside: avoid; }
+img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption { font-size: .8em; color: #77706A; border-left: 2px solid #B5652B; padding-left: .6em; margin-top: .4em; }
+.poster img { width: 100%; }
+.surtitre { display: block; font-size: .7em; letter-spacing: .4em; text-transform: uppercase; color: #77706A; }
+.chapeau { font-family: 'Instrument Serif', serif; font-size: 1.25em; line-height: 1.35; }
+.fiche, .climat, .encadre, .lecon { margin: 1.2em 0; padding: .8em 1em; page-break-inside: avoid; }
+.fiche  { background: #FFFDF8; border-top: 3px solid #15304F; }
+.climat { background: #E4F2EE; border-top: 3px solid #2B8BA3; }
+.encadre { background: #F5E9D0; }
+.lecon  { border-left: 3px solid #E2570B; }
+dt { font-size: .7em; letter-spacing: .18em; text-transform: uppercase; color: #77706A; margin-top: .5em; }
+dd { margin: 0 0 .2em; }
+.citation p { font-family: 'Instrument Serif', serif; font-size: 1.4em; color: #15304F; }
+table { border-collapse: collapse; width: 100%; font-size: .8em; }
+th, td { border-bottom: 1px solid #ccc; padding: .3em; text-align: left; }
+.a-dessiner { border: 2px dashed #B5652B; padding: 1.5em; text-align: center; color: #A9471F; }
+.a-verifier { background: #FFF1A8; }
+.note-auteur { background: #FCE4EC; border-left: 3px solid #D81B60; padding: .5em; font-size: .85em; }

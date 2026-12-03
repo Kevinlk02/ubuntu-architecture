@@ -1,0 +1,19 @@
+{
+  "name": "ubuntu-architecture-ebook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ebook Ubuntu Architecture — architectures d'Afrique, pays par pays",
+  "type": "module",
+  "scripts": {
+    "apercu": "node scripts/build.mjs --html",
+    "pdf": "node scripts/build.mjs --html --pdf",
+    "epub": "node scripts/build.mjs --epub",
+    "build": "node scripts/build.mjs --html --pdf --epub",
+    "finale": "node scripts/build.mjs --html --pdf --epub --finale",
+    "manquants": "node scripts/manquants.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0",
+    "yaml": "^2.6.0"
+  }
+}

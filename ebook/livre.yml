@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────
+#  LIVRE — métadonnées et ordre des chapitres
+#  Ajouter un pays = ajouter un bloc dans « chapitres ».
+#  Les fichiers sont lus dans l'ordre indiqué, depuis contenu/.
+# ─────────────────────────────────────────────────────────────
+
+titre: "Bâtir l'Afrique"
+sous-titre: "Architectures, climats et peuples — pays par pays"
+collection: "Ubuntu Architecture"
+auteurs:
+  - "Ubuntu Architecture"
+langue: fr-FR
+edition: "Version de travail"
+annee: 2026
+fichier: "Ubuntu-Architecture_Batir-l-Afrique"   # nom des fichiers PDF / EPUB produits
+
+# Couverture : poster utilisé en pleine page (dossier illustrations/)
+couverture: posters/togo-lome.jpg
+
+chapitres:
+  - titre: Ouverture
+    fichiers:
+      - 00-ouverture/avant-propos.md
+      - 00-ouverture/comment-lire-ce-livre.md
+
+  - titre: Togo
+    statut: en cours          # idée | recherche | rédaction | dessin | relecture | terminé
+    fichiers:
+      - 01-togo/00-ouverture-togo.md
+      - 01-togo/01-portrait-du-pays.md
+      - 01-togo/02-maisons-afro-bresiliennes.md
+      - 01-togo/03-anatomie-d-une-maison.md
+      - 01-togo/04-fiches-edifices.md
+      - 01-togo/05-heritage-aujourd-hui.md
+
+  # Pays suivants — décommenter au fur et à mesure
+  # - titre: Bénin
+  #   statut: idée
+  #   fichiers:
+  #     - 02-benin/00-ouverture-benin.md
+
+  - titre: Annexes
+    fichiers:
+      - 99-annexes/glossaire.md
+      - 99-annexes/bibliographie.md
+      - 99-annexes/credits.md

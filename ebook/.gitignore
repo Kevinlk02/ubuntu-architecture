@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+# Fichiers de travail lourds (PSD, Procreate, scans bruts) : garder hors Git
+*.psd
+*.procreate
+*.kra
+illustrations/**/_brut/
