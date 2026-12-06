@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planning contenu 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work plan, direct and motivating, like a studio's wall planner
+   IDEA the architect's planning board: a year ribbon of cells that fill as tasks are ticked
+   PICTURE 13-month ribbon x 3 lanes (Architecture, IA, Automatisation), filled by real progress
+   COLOUR Ubuntu brand: paper #EFEBE4, ink #121110, orange #E2570B for archi, deep teal for IA, clay for automation
+   TYPE Archivo wide 800 + Manrope
+   LAYOUT title + big % across top, ribbon full width beneath; then goals, months, routine, pipeline */
+:root{color-scheme:light dark;--bg:light-dark(#EFEBE4,#14120f);--bg2:light-dark(#E6E0D6,#1e1b17);--card:light-dark(#fbf9f5,#1b1916);--ink:light-dark(#121110,#efebe4);--mut:light-dark(#5f5852,#a59d94);--line:light-dark(rgba(18,17,16,.14),rgba(239,235,228,.14));--a:#E2570B;--i:light-dark(#0b6e6e,#3fb8b0);--x:light-dark(#8a3a19,#d98a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Archivo,Manrope,sans-serif;font-variation-settings:"wdth" 112;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:850;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;text-wrap:balance;margin-bottom:8px}
+h3{font-size:19px;font-weight:750}
+p{margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mut);max-width:62ch;margin-top:10px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+.big{display:flex;gap:28px;flex-wrap:wrap}
+.big div{display:grid}
+.big b{font:850 clamp(40px,6vw,68px)/1 Archivo,sans-serif;font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums}
+.big span{font-size:14px;color:var(--mut)}
+.big .ca b{color:var(--a)}.big .ci b{color:var(--i)}
+.save{font-size:13px;color:var(--mut);margin-top:6px;min-height:1.4em}
+/* ribbon */
+.rib{margin-top:28px;display:grid;grid-template-columns:8.5em repeat(13,minmax(0,1fr));gap:4px;align-items:stretch}
+.rib .h{font-size:13px;color:var(--mut);text-align:center;padding-bottom:4px;white-space:nowrap}
+.rib .h.now{color:var(--ink);font-weight:700}
+.rib .ln{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.rib .ln i{width:12px;height:12px;border-radius:3px;flex:none}
+.cell{position:relative;height:52px;border-radius:6px;background:var(--bg2);overflow:hidden;border:0;padding:0;cursor:pointer;font:inherit;color:var(--ink)}
+.cell u{position:absolute;left:0;right:0;bottom:0;text-decoration:none;transition:height .5s ease}
+.cell em{position:relative;font:700 13px/52px Manrope,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.cell:focus-visible,.chip:focus-visible,label.t:focus-within{outline:3px solid var(--a);outline-offset:2px}
+.qs{display:contents}
+.q{grid-row:1;font-size:13px;font-weight:700;color:var(--mut);border-top:2px solid var(--line);padding-top:4px}
+.ribwrap{overflow-x:auto;padding-bottom:4px}
+/* goals */
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel h3{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.panel h3 i{width:14px;height:14px;border-radius:4px}
+.meter{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden;margin:-4px 0 12px}
+.meter u{display:block;height:100%;text-decoration:none;transition:width .5s ease}
+label.t{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-radius:6px;cursor:pointer;min-height:44px}
+label.t:hover{background:var(--bg2)}
+label.t input{appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--mut);border-radius:5px;display:grid;place-items:center;cursor:pointer;background:transparent}
+label.t input:checked{border-color:var(--c);background:var(--c)}
+label.t input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+label.t input:checked+span{color:var(--mut);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 60%,transparent)}
+.A{--c:var(--a)}.I{--c:var(--i)}.X{--c:var(--x)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.ph{border-top:4px solid var(--ink);padding-top:12px}
+.ph b{font:800 15px Archivo,sans-serif}
+.ph h3{margin:4px 0 8px}
+.ph p{font-size:15px;color:var(--mut)}
+.ph ul{margin:10px 0 0;padding-left:18px;font-size:15px}
+/* months */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.month{display:grid;grid-template-columns:15em minmax(0,1fr);gap:24px;padding:28px 0;border-bottom:1px solid var(--line)}
+.month .mh small{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.month .mh p{font-size:15px;color:var(--mut);margin-top:8px}
+.month .mh .pc{font:800 28px Archivo,sans-serif;margin-top:10px;font-variant-numeric:tabular-nums}
+.month.now .mh h3::after{content:"maintenant";font:700 12px Manrope,sans-serif;background:var(--a);color:#fff;border-radius:10px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.col h4{margin:0 0 4px;font-size:14px;display:flex;gap:8px;align-items:center}
+.col h4 i{width:10px;height:10px;border-radius:3px}
+.empty{color:var(--mut);padding:20px 0}
+/* routine */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:22px}
+.day{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.day b{font:800 20px Archivo,sans-serif;white-space:nowrap}
+.day span{color:var(--mut);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:22px;counter-reset:s}
+.st{position:relative;padding:18px 16px 18px 18px;background:var(--card);border:1px solid var(--line);border-right:0}
+.st:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0}
+.st:first-child{border-radius:12px 0 0 12px}
+.st::after{content:"";position:absolute;right:-9px;top:28px;width:16px;height:16px;background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg);z-index:1}
+.st:last-child::after{display:none}
+.st h3{font-size:17px;margin-bottom:6px}
+.st p{font-size:14px;color:var(--mut)}
+.st .tool{margin-top:10px;font-size:13px;font-weight:700;color:var(--x)}
+.note{font-size:14px;color:var(--mut);margin-top:14px}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:900px){.goals,.phases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.goals .panel:last-child{grid-column:1/-1}.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.st,.st:first-child,.st:last-child{border:1px solid var(--line);border-radius:0}.st::after{display:none}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.month{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.goals,.phases,.cols,.pipe{grid-template-columns:minmax(0,1fr)}.rib{min-width:640px}.cell{height:44px}.cell em{line-height:44px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.cell u,.meter u{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Plan 2027 : deux chaînes, un système qui tourne tout seul</h1>
+    <p class="lead">Ubuntu Architecture pour gagner des clients, la chaîne IA pour former et conseiller. Coche chaque tâche quand elle est faite : le ruban se remplit mois par mois.</p>
+   </div>
+   <div>
+    <div class="big"><div><b id="pg">0 %</b><span>année accomplie</span></div><div class="ca"><b id="pa">0 %</b><span>Architecture</span></div><div class="ci"><b id="pi">0 %</b><span>Chaîne IA</span></div></div>
+    <p class="save" id="save" aria-live="polite"></p>
+   </div>
+  </div>
+  <div class="ribwrap"><div class="rib" id="rib"></div></div>
+ </div>
+</header>
+
+<section class="band" style="background:var(--bg2)" id="objectifs">
+ <div class="wrap">
+  <h2>Les objectifs de l'année tiennent sur une page</h2>
+  <p class="lead">Les chiffres sont des cibles proposées : ajuste-les à tes statistiques actuelles lors du bilan de décembre.</p>
+  <div class="goals" id="goals"></div>
+ </div>
+</section>
+
+<section class="band" id="phases">
+ <div class="wrap">
+  <h2>Quatre trimestres : bâtir, accélérer, vendre, consolider</h2>
+  <div class="phases">
+   <div class="ph" style="border-color:var(--a)"><b>T1 · janv.–mars</b><h3>Fondations</h3><p>Lancer la chaîne IA, tenir le rythme, installer les outils.</p><ul><li>Chaîne IA en ligne le 1er janvier</li><li>Palier IA : 500 abonnés</li><li>Routine hebdo respectée 10 semaines sur 13</li></ul></div>
+   <div class="ph" style="border-color:var(--i)"><b>T2 · avr.–juin</b><h3>Accélération</h3><p>Séries fortes, newsletter, collaborations, préparer l'offre.</p><ul><li>Palier IA : 2 000 abonnés</li><li>Newsletter : 300 inscrits</li><li>Formation pré-vendue</li></ul></div>
+   <div class="ph" style="border-color:var(--x)"><b>T3 · juil.–sept.</b><h3>Monétisation</h3><p>Formation payante, consultations diaspora, ateliers.</p><ul><li>Palier IA : 5 000 abonnés</li><li>Formation lancée (2 sessions)</li><li>1er client archi venu des réseaux</li></ul></div>
+   <div class="ph"><b>T4 · oct.–déc.</b><h3>Consolidation</h3><p>Déléguer, offres de fin d'année, bilan et plan 2028.</p><ul><li>Palier IA : 8 000 abonnés</li><li>Newsletter : 1 000 inscrits</li><li>Plan 2028 écrit</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<nav class="bar" aria-label="Filtres">
+ <div class="wrap" id="flt">
+  <button class="chip" data-f="all" aria-pressed="true">Tout</button>
+  <button class="chip" data-f="a" aria-pressed="false">Architecture</button>
+  <button class="chip" data-f="i" aria-pressed="false">Chaîne IA</button>
+  <button class="chip" data-f="x" aria-pressed="false">Automatisation</button>
+  <button class="chip" data-f="open" aria-pressed="false" id="hide">Masquer les tâches faites</button>
+ </div>
+</nav>
+
+<section class="band" id="mois" style="padding-top:8px">
+ <div class="wrap" id="months"></div>
+</section>
+
+<section class="band" style="background:var(--bg2)" id="routine">
+ <div class="wrap">
+  <h2>Une semaine type : un seul jour de tournage par chaîne</h2>
+  <p class="lead">Tout se fait en lots. Le contenu de la semaine prochaine est déjà programmé avant vendredi.</p>
+  <div class="two">
+   <div id="days"></div>
+   <div>
+    <h3 style="margin-bottom:8px">Rythme de publication</h3>
+    <div class="scroll"><table>
+     <thead><tr><th>Format</th><th>Architecture</th><th>Chaîne IA</th></tr></thead>
+     <tbody>
+      <tr><td>Reels / TikTok / Shorts</td><td class="n">3 / sem.</td><td class="n">5 / sem.</td></tr>
+      <tr><td>Carrousels Instagram</td><td class="n">2 / sem.</td><td class="n">1 / sem.</td></tr>
+      <tr><td>Post LinkedIn</td><td class="n">1 / sem.</td><td class="n">2 / sem.</td></tr>
+      <tr><td>Vidéo YouTube longue</td><td class="n">1 / mois</td><td class="n">2 / mois</td></tr>
+      <tr><td>Newsletter</td><td class="n">—</td><td class="n">1 / sem.</td></tr>
+      <tr><td>Live</td><td class="n">1 / trim.</td><td class="n">1 / mois</td></tr>
+     </tbody>
+    </table></div>
+    <h3 style="margin:24px 0 8px">Piliers de contenu</h3>
+    <div class="scroll"><table>
+     <thead><tr><th>Architecture</th><th>Chaîne IA</th></tr></thead>
+     <tbody>
+      <tr><td>Projets : un projet, une histoire (rendu 3D → chantier → livré)</td><td>1 problème, 1 outil : l'IA testée sur un vrai cas</td></tr>
+      <tr><td>Savoir-faire africains : terre crue, latérite, brique, claustras</td><td>L'IA pour ton business : devis, e-mails, compta, clients</td></tr>
+      <tr><td>Construire au Togo : coûts, permis, étapes, erreurs</td><td>Prompt de la semaine et méthodes reproductibles</td></tr>
+      <tr><td>Coulisses et fondateurs face caméra</td><td>Coulisses : comment j'utilise l'IA dans mon studio</td></tr>
+     </tbody>
+    </table></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="auto">
+ <div class="wrap">
+  <h2>La chaîne d'automatisation : une idée devient sept publications</h2>
+  <p class="lead">Une vidéo longue est découpée en 5 shorts, 1 carrousel, 1 post LinkedIn et 1 newsletter, puis tout est programmé d'un coup.</p>
+  <div class="pipe">
+   <div class="st"><h3>Idées</h3><p>Banque d'idées par pilier, alimentée par la veille et les questions reçues en commentaires.</p><div class="tool">Claude · Docs</div></div>
+   <div class="st"><h3>Scripts</h3><p>Gabarit fixe : accroche 3 s, valeur, preuve, appel à l'action. 10 scripts par session.</p><div class="tool">Claude</div></div>
+   <div class="st"><h3>Production</h3><p>Tournage en lot, visuels sur modèles, images IA pour la chaîne IA.</p><div class="tool">Canva · Higgsfield · téléphone</div></div>
+   <div class="st"><h3>Montage</h3><p>Sous-titres automatiques, découpe des shorts depuis la vidéo longue.</p><div class="tool">CapCut · Descript</div></div>
+   <div class="st"><h3>Programmation</h3><p>Tout est planifié aux meilleures heures, deux à quatre semaines à l'avance.</p><div class="tool">Metricool</div></div>
+   <div class="st"><h3>Analyse</h3><p>Rapport mensuel : 3 contenus gagnants, 3 à abandonner, 1 test à lancer.</p><div class="tool">Metricool · Claude</div></div>
+  </div>
+  <p class="note">Ton compte Metricool et Canva sont déjà reliés à Claude : la programmation et les visuels peuvent être faits directement depuis la conversation.</p>
+ </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Les coches sont enregistrées dans la page. Bonne année de création.</div></footer>
+
+<script id="st" type="application/json">{"d":{},"t":0}</script>
+<script>
+{
+const TPL='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const C={a:'var(--a)',i:'var(--i)',x:'var(--x)'},CL={a:'A',i:'I',x:'X'},NM={a:'Architecture',i:'Chaîne IA',x:'Automatisation'};
+const GOALS={
+ a:['Publier chaque semaine : au moins 48 semaines sur 52','Doubler l’audience actuelle tous réseaux confondus','Lancer la série YouTube « visite de projet » : 12 épisodes','Signer au moins 3 projets venus des réseaux sociaux','Lancer l’offre de consultation en ligne pour la diaspora','Relier chaque projet du site à sa vidéo'],
+ i:['Lancer la chaîne le 1er janvier sur 4 plateformes','5 shorts par semaine toute l’année','Atteindre 8 000 abonnés tous réseaux','1 000 inscrits à la newsletter','Lancer la formation payante et en faire 2 sessions','Réaliser 5 ateliers ou missions de conseil IA'],
+ x:['80 % des publications programmées à l’avance','Un seul jour de tournage par semaine et par chaîne','Rapport de performance automatique chaque mois','Chaque vidéo longue déclinée en 7 contenus','Tunnel complet : contenu → guide gratuit → e-mails → offre']};
+const M=[
+ {k:'dec26',s:'Déc.',n:'Décembre 2026',q:'Mois 0',th:'Préparer avant le 1er janvier : comptes, idées, modèles.',
+  a:['Audit 2026 : sortir le top 10 des contenus (vues, partages, messages reçus)','Fixer les 4 piliers de contenu architecture','Lister 30 idées de vidéos à partir des projets (Maison Lawson, Église Le Creux…)','Rassembler photos, rendus et vidéos de chantier dans un dossier classé par projet'],
+  i:['Choisir le nom, le pseudo et la bio de la chaîne IA (identiques partout)','Créer les comptes TikTok, Instagram, YouTube et LinkedIn','Écrire la promesse en une phrase : « L’IA utile au quotidien, testée pour de vrai »','Lister 50 idées de sujets à partir de problèmes concrets du quotidien'],
+  x:['Connecter tous les comptes à Metricool','Créer les modèles Canva : couverture, carrousel, miniature, pour chaque chaîne']},
+ {k:'jan',s:'Janv.',n:'Janvier 2027',q:'T1 · Fondations',th:'Lancement de la chaîne IA et rythme tenu dès la première semaine.',
+  a:['Tenir le rythme : 3 Reels + 2 carrousels + 1 post LinkedIn par semaine','Série « Un projet, une histoire » : épisode 1, la Maison Lawson à Aného','Mettre le site et la prise de rendez-vous en lien de bio'],
+  i:['Publier la vidéo de présentation : qui je suis, ce que tu vas apprendre ici','Série « 1 problème, 1 outil IA » : 5 shorts par semaine','Tourner 20 shorts en 2 jours (premier lot)','Créer le guide gratuit « 30 prompts pour ton quotidien »'],
+  x:['Écrire avec Claude les gabarits de script : accroche, valeur, appel à l’action','Programmer les 4 premières semaines dans Metricool']},
+ {k:'feb',s:'Févr.',n:'Février 2027',q:'T1 · Fondations',th:'Installer les séries qui reviennent chaque semaine.',
+  a:['Série « Savoir-faire africains » : terre crue, latérite, brique, claustras','Vidéo coulisses de chantier en accéléré','Répondre à tous les commentaires sous 24 h'],
+  i:['Lancer YouTube long : un tutoriel de 8 à 12 min toutes les 2 semaines','Ouvrir la newsletter : un envoi par semaine','Série « L’IA pour ton business » : devis, factures, réponses clients','Palier : 500 abonnés tous réseaux'],
+  x:['Mettre en place la déclinaison : 1 vidéo longue → 5 shorts + 1 carrousel + 1 post','Sous-titres automatiques sur toutes les vidéos']},
+ {k:'mar',s:'Mars',n:'Mars 2027',q:'T1 · Fondations',th:'Premier bilan : garder ce qui marche, couper le reste.',
+  a:['Série « Construire au Togo » : coûts, permis, étapes, erreurs à éviter','Carrousel avant / après : rendu 3D face au bâtiment réel','Collaboration avec un artisan ou un fournisseur local','Bilan T1 : les 3 formats qui rapportent le plus'],
+  i:['Premier live questions-réponses sur l’IA','Vidéo « Comment j’utilise l’IA dans mon studio d’architecture » (pont entre les 2 chaînes)','Bilan T1 : taux d’inscription au guide gratuit, piliers à ajuster'],
+  x:['Rapport mensuel automatique : statistiques Metricool résumées par Claude','Banque de 100 idées triées par pilier']},
+ {k:'apr',s:'Avr.',n:'Avril 2027',q:'T2 · Accélération',th:'Formats longs et premières collaborations.',
+  a:['Série YouTube « Visite de projet » commentée : 1 par mois','Témoignage d’un vrai client (avec son accord écrit)','Tester une petite publicité sur le meilleur Reel du trimestre'],
+  i:['Mini-formation gratuite par e-mail sur 5 jours','Série « Prompt de la semaine »','Collaboration avec un créateur d’une autre niche (business, études, design)'],
+  x:['Séquence d’e-mails de bienvenue automatique']},
+ {k:'may',s:'Mai',n:'Mai 2027',q:'T2 · Accélération',th:'Valider l’offre payante avant de la construire.',
+  a:['Série « Erreurs de construction » en format court','Question à la communauté : « Décris ta maison de rêve »','Fondateurs face caméra une fois par semaine'],
+  i:['Écrire le programme de la formation payante : modules, durée, prix','Pré-vente auprès de la newsletter pour valider la demande','Palier : 2 000 abonnés'],
+  x:['Republier automatiquement les meilleurs contenus de plus de 3 mois']},
+ {k:'jun',s:'Juin',n:'Juin 2027',q:'T2 · Accélération',th:'Bilan du semestre et tournage en avance pour l’été.',
+  a:['Bilan semestre : vues, abonnés, demandes de devis venues des réseaux','Semaine de tournage pour tout le T3'],
+  i:['Tourner les modules de la formation','Webinaire gratuit de lancement','Bilan semestre : revenus, inscrits, abonnés'],
+  x:['Ajuster le calendrier aux meilleures heures de publication relevées par Metricool']},
+ {k:'jul',s:'Juil.',n:'Juillet 2027',q:'T3 · Monétisation',th:'Lancement de la formation et offre diaspora.',
+  a:['Lancer la consultation en ligne pour la diaspora qui veut construire au pays','Série dédiée à la diaspora : construire à distance sans se faire avoir','Partenariat avec une marque ou un fournisseur de matériaux locaux'],
+  i:['Lancement officiel de la formation payante','Recueillir les retours réels des premiers élèves','Série « L’IA pour les étudiants » avant la rentrée'],
+  x:['Tunnel automatique : contenu → guide gratuit → e-mails → formation']},
+ {k:'aug',s:'Août',n:'Août 2027',q:'T3 · Monétisation',th:'Contenus phares et offre pour les entreprises.',
+  a:['Mini-documentaire : un chantier du début à la fin','Série « Enquête archi » : bâtiments emblématiques d’Afrique de l’Ouest'],
+  i:['Créer l’offre d’ateliers IA pour entreprises et associations','Série « Organise ta rentrée avec l’IA »','Palier : 5 000 abonnés'],
+  x:['Réponses types pour les messages privés les plus fréquents']},
+ {k:'sep',s:'Sept.',n:'Septembre 2027',q:'T3 · Monétisation',th:'Mesurer ce que le contenu rapporte vraiment.',
+  a:['Bilan T3 : nombre de clients signés grâce au contenu','Deuxième vague de consultations en ligne'],
+  i:['Deuxième session de la formation','Bilan T3 : revenus par offre'],
+  x:['Audit des outils : garder les abonnements utiles, couper les autres']},
+ {k:'oct',s:'Oct.',n:'Octobre 2027',q:'T4 · Consolidation',th:'Déléguer pour tenir le volume.',
+  a:['Série « Maison de rêve » : un projet conçu en public avec la communauté','Visite de projet n° 10'],
+  i:['Offre d’accompagnement individuel en IA pour entrepreneurs','Préparer le guide « L’IA en 2028 »'],
+  x:['Confier le montage à un monteur freelance si le volume dépasse le temps disponible']},
+ {k:'nov',s:'Nov.',n:'Novembre 2027',q:'T4 · Consolidation',th:'Offres de fin d’année et stock de janvier.',
+  a:['Rétrospective des chantiers de l’année','Offre de fin d’année pour les études de projet'],
+  i:['Offre spéciale fin novembre sur la formation','Live long format : questions de l’année'],
+  x:['Préparer et programmer tout le contenu de janvier 2028']},
+ {k:'dec',s:'Déc.',n:'Décembre 2027',q:'T4 · Consolidation',th:'Bilan, célébration et plan 2028.',
+  a:['Vidéo rétrospective 2027','Bilan annuel chiffré et plan 2028'],
+  i:['Vidéo « Ce que l’IA a changé pour moi en 2027 »','Bilan annuel chiffré et plan 2028','Palier : 8 000 abonnés'],
+  x:['Archiver, nettoyer et mettre à jour tous les modèles']}];
+const DAYS=[['Lundi','Planifier la semaine, écrire 10 scripts avec Claude, choisir les sujets dans la banque d’idées.'],['Mardi','Tournage en lot de la chaîne IA : shorts et vidéo longue.'],['Mercredi','Tournage en lot architecture : chantier, projet, face caméra.'],['Jeudi','Montage, sous-titres, visuels Canva, découpe des shorts.'],['Vendredi','Tout programmer dans Metricool, écrire la newsletter.'],['Samedi','Répondre aux commentaires et messages, veille IA (1 h).'],['Dimanche','Repos. Dernier dimanche du mois : rapport mensuel.']];
+
+let S;try{S=JSON.parse(document.getElementById('st').textContent)}catch(e){S={d:{},t:0}}
+try{const l=JSON.parse(localStorage.getItem('plan2027')||'null');if(l&&l.t>S.t)S=l}catch(e){}
+let F='all',HIDE=false,ART=null,timer=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=[];
+for(const c of ['a','i','x'])GOALS[c].forEach((t,n)=>all.push({id:`g-${c}-${n}`,c,t,m:null}));
+M.forEach(m=>{for(const c of ['a','i','x'])m[c].forEach((t,n)=>all.push({id:`${m.k}-${c}-${n}`,c,t,m:m.k}))});
+const pct=l=>l.length?Math.round(100*l.filter(x=>S.d[x.id]).length/l.length):0;
+const now=new Date(),nowK=now.getFullYear()<2027?'dec26':(now.getFullYear()>2027?'dec':M[now.getMonth()+1].k);
+const box=x=>`<label class="t ${CL[x.c]}"><input type="checkbox" id="${x.id}" data-id="${x.id}"${S.d[x.id]?' checked':''}><span>${esc(x.t)}</span></label>`;
+
+function render(){
+ document.getElementById('pg').textContent=pct(all)+' %';
+ document.getElementById('pa').textContent=pct(all.filter(x=>x.c==='a'))+' %';
+ document.getElementById('pi').textContent=pct(all.filter(x=>x.c==='i'))+' %';
+ let r='<span></span>'+M.map(m=>`<span class="h${m.k===nowK?' now':''}">${m.s}</span>`).join('');
+ for(const c of ['a','i','x']){
+  r+=`<span class="ln"><i style="background:${C[c]}"></i>${NM[c]}</span>`;
+  r+=M.map(m=>{const p=pct(all.filter(x=>x.m===m.k&&x.c===c));return `<button class="cell" data-go="m-${m.k}" aria-label="${m.n}, ${NM[c]} : ${p} %"><u style="height:${p}%;background:${C[c]};opacity:${p?.85:0}"></u><em>${p} %</em></button>`}).join('');
+ }
+ document.getElementById('rib').innerHTML=r;
+ document.getElementById('goals').innerHTML=['a','i','x'].map(c=>{const l=all.filter(x=>x.m===null&&x.c===c),p=pct(l);return `<div class="panel"><h3><i style="background:${C[c]}"></i>${NM[c]}</h3><div class="meter"><u style="width:${p}%;background:${C[c]}"></u></div>${l.map(box).join('')}</div>`}).join('');
+ const cs=F==='all'||F==='open'?['a','i','x']:[F];
+ let h='';
+ for(const m of M){
+  const ml=all.filter(x=>x.m===m.k);
+  const cols=cs.map(c=>{const l=ml.filter(x=>x.c===c&&!(HIDE&&S.d[x.id]));return l.length?`<div class="col"><h4><i style="background:${C[c]}"></i>${NM[c]}</h4>${l.map(box).join('')}</div>`:''}).join('');
+  h+=`<article class="month${m.k===nowK?' now':''}" id="m-${m.k}"><div class="mh"><small>${m.q}</small><h3>${m.n}</h3><p>${m.th}</p><div class="pc">${pct(ml)} %</div></div><div class="cols">${cols||'<p class="empty">Tout est fait pour ce mois.</p>'}</div></article>`;
+ }
+ document.getElementById('months').innerHTML=h;
+}
+document.getElementById('days').innerHTML=DAYS.map(d=>`<div class="day"><b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
+
+const note=t=>document.getElementById('save').textContent=t;
+function persist(){
+ S.t=Date.now();
+ try{localStorage.setItem('plan2027',JSON.stringify(S))}catch(e){}
+ if(!ART){note('Enregistré dans ce navigateur.');return}
+ clearTimeout(timer);note('Enregistrement…');
+ timer=setTimeout(async()=>{
+  const js=JSON.stringify(S).replace(/</g,'\\u003c');
+  const html=TPL.replace(/(<script id="st" type="application\/json">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+js+b);
+  try{await ART.publish(html);note('Enregistré.')}catch(e){note(e&&e.code==='conflict'?'Modifié ailleurs, page rechargée.':'Enregistré dans ce navigateur seulement.')}
+ },1500);
+}
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.checked)S.d[id]=1;else delete S.d[id];render();const el=document.getElementById(id);if(el)el.focus();persist()});
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){document.getElementById(g.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ const ch=e.target.closest('.chip');if(!ch)return;
+ if(ch.id==='hide'){HIDE=!HIDE;ch.setAttribute('aria-pressed',HIDE)}
+ else{F=ch.dataset.f;document.querySelectorAll('.chip:not(#hide)').forEach(b=>b.setAttribute('aria-pressed',b===ch))}
+ render();
+});
+render();
+if(window.claude&&window.claude.use)window.claude.use('artifact').then(a=>{ART=a}).catch(()=>{});
+}
+</script>
+</body>
+</html>
