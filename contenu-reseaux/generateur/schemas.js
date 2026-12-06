@@ -280,4 +280,5 @@ D.questions = (W = 968, H = 560) => { let b = P('M300 460 L300 270 L484 140 L668
   b += `<text x="484" y="400" text-anchor="middle" font-size="220" font-weight="900" fill="${T}" font-family="Inter Display">?</text>`;
   return svg(W, H, b); };
 
+D._h = { svg, ar, lb, sun, ground, R, P, person, tower, INK, T, B, WALL, WALL2, EARTH, SKY };
 module.exports = D;

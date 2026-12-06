@@ -1,7 +1,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const G = require('./gabarits'), POSTS = require('./posts');
-const OUT = path.resolve(__dirname, '../2027-janvier-fevrier');
+const SET = process.env.SET || 'jf';
+const G = require('./gabarits'), POSTS = require(SET === 'mars' ? './posts-mars' : './posts');
+const OUT = path.resolve(__dirname, SET === 'mars' ? '../2027-mars' : '../2027-janvier-fevrier');
 const only = process.argv[2];
 (async () => {
   const b = await chromium.launch();

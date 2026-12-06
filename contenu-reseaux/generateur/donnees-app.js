@@ -8,7 +8,8 @@ const M = JSON.parse(fs.readFileSync(path.join(__dirname, '../2027-janvier-fevri
 const HEURE = { 1: '18:30', 3: '18:30', 5: '16:00' };
 const day = d => { const [y, m, j] = d.split('-').map(Number); return new Date(y, m - 1, j).getDay(); };
 
-const posts = M.map(p => ({
+const MARS = JSON.parse(fs.readFileSync(path.join(__dirname, '../2027-mars/calendrier.json')));
+const posts = M.concat(MARS).map(p => ({
   id: p.slug, date: p.date, time: HEURE[day(p.date)] || '18:30', timeLi: '08:30',
   cat: p.cat, format: 'Carrousel', title: p.title, status: 'Prêt',
   nets: ['instagram', 'facebook', 'linkedin', 'tiktok'],
@@ -30,7 +31,8 @@ for (const [date, id, title, notes] of REELS) posts.push({
   nets: ['instagram', 'facebook', 'tiktok', 'youtube'], dir: '', files: [], ig: '', li: '', notes
 });
 const S = require('./donnees-suite');
-posts.push(...S.youtube, ...S.carrousels, ...S.reels);
+const faits = new Set(MARS.map(p => p.date));
+posts.push(...S.youtube, ...S.carrousels.filter(p => !faits.has(p.date)), ...S.reels);
 posts.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
 /* Chiffres relevés sur les captures du 6 décembre 2026 */

@@ -70,9 +70,9 @@ ${clip(126)}${clip(884)}
 }
 
 /* ——— Photo pleine planche + pagination + légende ——— */
-function photo({ img, n, N, label, code, pos = 'center', tint }) {
+function photo({ img, n, N, label, code, pos = 'center', tint, zoom = 1 }) {
   return page(`
-<div class="frame" style="top:190px;height:900px"><img src="file://${IMG}${img}.webp" style="object-position:${pos}"></div>
+<div class="frame" style="top:190px;height:900px"><img src="file://${IMG}${img}.webp" style="object-position:${pos};transform:scale(${zoom});transform-origin:${pos}"></div>
 ${clip(126)}${clip(884)}
 <div class="pg">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}</div>
 <div class="lb">${esc(label)}</div>`, { code, tint });
@@ -102,13 +102,13 @@ ${clip(126, 272)}${clip(884, 272)}
 }
 
 /* ——— Photo + texte (« Chez Ubuntu », témoignage du projet) ——— */
-function photoText({ k, title, img, text, n, N, label, code, pos = 'center' }) {
+function photoText({ k, title, img, text, n, N, label, code, pos = 'center', zoom = 1 }) {
   return page(`
 <div style="position:absolute;left:56px;right:56px;top:128px">
   <div class="k">${esc(k)}</div>
   <h2 style="margin-top:14px">${title}</h2>
 </div>
-<div class="frame" style="top:330px;height:600px"><img src="file://${IMG}${img}.webp" style="object-position:${pos}"></div>
+<div class="frame" style="top:330px;height:600px"><img src="file://${IMG}${img}.webp" style="object-position:${pos};transform:scale(${zoom});transform-origin:${pos}"></div>
 ${clip(126, 272)}${clip(884, 272)}
 <div class="txt" style="position:absolute;left:56px;right:56px;top:958px">${text}</div>
 <div class="pg">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}</div>
@@ -186,4 +186,16 @@ function trio({ people, title, sub, code }) {
 <div class="sub" style="top:1232px">${esc(sub)}</div>`, { code, bw: true });
 }
 
-module.exports = { trio, C, esc, cover, photo, coverDraw, lesson, photoText, coverType, list, quote, cta };
+/* ——— Deux images superposées (intention / rendu) ——— */
+function duo({ a, b, la, lb2, k, title, n, N, label, code }) {
+  const tag = t => `<div style="position:absolute;left:18px;bottom:16px;background:${C.paper};padding:9px 14px;font:800 20px/1 'Inter Display',Inter;letter-spacing:.06em;text-transform:uppercase">${esc(t)}</div>`;
+  return page(`
+<div style="position:absolute;left:56px;right:56px;top:118px"><div class="k">${esc(k)}</div><h2 style="margin-top:12px;font-size:58px">${title}</h2></div>
+<div class="frame" style="top:290px;height:430px"><img src="file://${IMG}${a}.webp">${tag(la)}</div>
+<div class="frame" style="top:740px;height:430px"><img src="file://${IMG}${b}.webp">${tag(lb2)}</div>
+${clip(126, 232)}${clip(884, 232)}
+<div class="pg">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}</div>
+<div class="lb">${esc(label)}</div>`, { code });
+}
+
+module.exports = { duo, trio, C, esc, cover, photo, coverDraw, lesson, photoText, coverType, list, quote, cta };
