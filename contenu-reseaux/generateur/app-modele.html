@@ -48,11 +48,11 @@ main{padding:20px 24px 60px;max-width:1400px;margin:0 auto}
 .num{font:700 12px Archivo;align-self:flex-start}
 .add{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--mute);opacity:0;font-size:18px;line-height:1;padding:2px 6px;border-radius:5px}
 .cell:hover .add{opacity:1}.add:hover{background:var(--paper2)}
-.ev{display:flex;align-items:center;gap:6px;border:0;text-align:left;width:100%;background:var(--sand);border-left:4px solid var(--c);border-radius:5px;padding:4px 6px;font-size:12.5px;line-height:1.25;cursor:grab}
+.ev{display:flex;align-items:flex-start;gap:6px;border:0;text-align:left;width:100%;background:var(--sand);border-left:4px solid var(--c);border-radius:5px;padding:4px 6px;font-size:12.5px;line-height:1.25;cursor:grab}
 .ev:hover{filter:brightness(.97)}
-.ev .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ev .t{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:600}
 .ev .h{color:var(--mute);font-variant-numeric:tabular-nums;font-size:11.5px}
-.ev .st{width:8px;height:8px;border-radius:99px;flex:none}
+.ev .st{width:8px;height:8px;border-radius:99px;flex:none;margin-top:4px}
 .ev.poll{background:#fff;border:1px dashed var(--line);border-left:4px solid var(--teal);cursor:pointer}
 .agenda{display:none}
 /* Statuts */
@@ -165,7 +165,7 @@ td input{width:90px;border:1px solid var(--line);border-radius:6px;padding:4px 6
   </section>
 
   <section class="view" id="v-son" hidden>
-    <p class="intro">Huit sondages répartis sur janvier et février pour savoir ce que votre public aime, d’où il vient et ce qu’il attend. Publiez-le à la date indiquée, puis notez les votes ici (en pourcentage ou en nombre) : le gagnant oriente les prochains posts.</p>
+    <p class="intro">Seize sondages répartis de janvier à juin pour savoir ce que votre public aime, d’où il vient et ce qu’il attend. Publiez-le à la date indiquée, puis notez les votes ici (en pourcentage ou en nombre) : le gagnant oriente les prochains posts.</p>
     <div class="polls" id="polls"></div>
   </section>
 </main>
@@ -188,9 +188,9 @@ td input{width:90px;border:1px solid var(--line);border-radius:6px;padding:4px 6
     <label class="f">Format<input id="f-format"></label>
     <div><div class="f" style="font:700 11px Archivo;letter-spacing:.12em;color:var(--mute);margin-bottom:6px">RÉSEAUX</div><div class="nets" id="f-nets"></div></div>
     <div id="f-slides-wrap"><div class="caphead"><span class="f" style="font:700 11px Archivo;letter-spacing:.12em;color:var(--mute)">VISUELS</span><span id="f-count" style="font-size:12px;color:var(--mute)"></span></div><div class="slides" id="f-slides"></div></div>
-    <label class="f"><span class="caphead">Légende Instagram · Facebook · TikTok <button class="btn sm" data-copy="f-ig">Copier</button></span><textarea id="f-ig"></textarea></label>
+    <label class="f"><span class="caphead"><span id="l-ig">Légende Instagram · Facebook · TikTok</span> <button class="btn sm" data-copy="f-ig">Copier</button></span><textarea id="f-ig"></textarea></label>
     <label class="f"><span class="caphead">Légende LinkedIn <button class="btn sm" data-copy="f-li">Copier</button></span><textarea id="f-li"></textarea></label>
-    <label class="f">Notes de tournage / idées<textarea id="f-notes" style="min-height:80px"></textarea></label>
+    <label class="f">Notes de tournage / idées<textarea id="f-notes" style="min-height:200px"></textarea></label>
     <div style="display:flex;gap:8px"><button class="btn danger" id="del">Supprimer</button><span class="sp"></span><button class="btn" id="dup">Dupliquer</button></div>
   </div>
 </aside>
@@ -201,7 +201,7 @@ td input{width:90px;border:1px solid var(--line);border-radius:6px;padding:4px 6
 <script>
 (() => {
 const D = JSON.parse(document.getElementById('data').textContent);
-const CATS = {Projet:'#C8643C','Savoir-faire':'#0b6e6e',Conseil:'#2B2725',Studio:'#8A7F77',Reel:'#D49A1E',Autre:'#B9A99A'};
+const CATS = {Projet:'#C8643C','Savoir-faire':'#0b6e6e',Conseil:'#2B2725',Studio:'#8A7F77',Reel:'#D49A1E',YouTube:'#A3261F',Autre:'#B9A99A'};
 const STATUS = ['Idée','À tourner','À produire','Prêt','Programmé','Publié'];
 const NETS = {instagram:'Instagram',facebook:'Facebook',linkedin:'LinkedIn',tiktok:'TikTok',youtube:'YouTube'};
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -298,6 +298,7 @@ function openPanel(id) {
   const p = getPost(id); if (!p) return; openId = id;
   for (const f of FIELDS) $('#f-' + f).value = p[f] || '';
   $('#f-nets').replaceChildren(...Object.entries(NETS).map(([k, v]) => el('label', {}, el('input', {type:'checkbox', value:k, checked: (p.nets || []).includes(k) ? '' : false, onchange: commit}), v)));
+  $('#l-ig').textContent = p.cat === 'YouTube' ? 'Description YouTube' : 'Légende Instagram · Facebook · TikTok';
   const files = p.files || [];
   $('#f-slides-wrap').hidden = !files.length;
   $('#f-count').textContent = files.length + ' visuels · 1080 × 1350 dans le dossier ' + p.dir;
@@ -337,7 +338,7 @@ function renderAna() {
       el('div', {class:'d', style:'margin-top:4px'}, `Objectif fin 2027 : ${GOAL[b.net].toLocaleString('fr-FR')}`));
   }));
   const ps = allPosts(); const cnt = s => ps.filter(p => p.status === s).length;
-  $('#progress').replaceChildren(...[['Posts prévus', ps.length, 'janvier → février'], ['Prêts', cnt('Prêt'), 'visuels et légendes faits'], ['Reels à tourner', cnt('À tourner'), 'chaque samedi à 21 h'], ['Publiés', cnt('Publié'), 'passez le statut à « Publié »']]
+  $('#progress').replaceChildren(...[['Contenus prévus', ps.length, 'janvier → juin'], ['Vidéos YouTube', ps.filter(p => p.cat === 'YouTube').length, 'mardi enquête · jeudi ma voix / visite'], ['Prêts', cnt('Prêt'), 'visuels et légendes faits'], ['Reels à tourner', cnt('À tourner'), 'chaque samedi à 21 h'], ['Publiés', cnt('Publié'), 'passez le statut à « Publié »']]
     .map(([k, v, d]) => el('div', {class:'card'}, el('div', {class:'k'}, k), el('div', {class:'v'}, v), el('div', {class:'d'}, d))));
   $('#stats').replaceChildren(...MONTHS.map(m => { const s = stat(m); const [y, mo] = m.split('-');
     return el('tr', {}, el('td', {}, MOIS[mo - 1] + ' ' + y), SN.map(n => el('td', {}, el('input', {type:'number', min:'0', inputmode:'numeric', value: s[n] ?? '', 'aria-label': n + ' ' + m,

@@ -27,8 +27,10 @@ const REELS = [
 ];
 for (const [date, id, title, notes] of REELS) posts.push({
   id, date, time: '21:00', timeLi: '', cat: 'Reel', format: 'Reel face caméra', title, status: 'À tourner',
-  nets: ['instagram', 'facebook', 'tiktok'], dir: '', files: [], ig: '', li: '', notes
+  nets: ['instagram', 'facebook', 'tiktok', 'youtube'], dir: '', files: [], ig: '', li: '', notes
 });
+const S = require('./donnees-suite');
+posts.push(...S.youtube, ...S.carrousels, ...S.reels);
 posts.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
 /* Chiffres relevés sur les captures du 6 décembre 2026 */
@@ -45,7 +47,7 @@ const insights = [
   ['Beaucoup de découverte, peu de conversion', '76 % des vues Instagram viennent de personnes qui ne vous suivent pas, mais seulement +32 abonnés en 90 jours. Chaque post doit dire pourquoi s’abonner : une série, un rendez-vous (« chaque samedi, une enquête »).'],
   ['On regarde, on partage peu', '10 partages et 77 commentaires pour 15 100 vues sur Facebook. Terminez chaque légende par une question ou par « envoyez à quelqu’un qui construit », et lancez les sondages de l’onglet Sondages.'],
   ['LinkedIn parle à vos confrères, pas à vos clients', '38 % de l’audience travaille dans l’architecture, 12 % sont architectes, seulement 8 % à Lomé. LinkedIn sert la réputation, les partenariats et le recrutement ; les clients particuliers sont plutôt sur Instagram, Facebook et TikTok.'],
-  ['Les meilleurs horaires', 'Instagram indique lundi 18 h–21 h, vendredi 15 h–18 h et samedi 21 h–minuit. Le calendrier publie donc le lundi et le mercredi à 18 h 30, le vendredi à 16 h, les reels le samedi à 21 h, et LinkedIn à 8 h 30.'],
+  ['Les meilleurs horaires', 'Instagram indique lundi 18 h–21 h, vendredi 15 h–18 h et samedi 21 h–minuit. Le calendrier publie donc le lundi et le mercredi à 18 h 30, le vendredi à 16 h, les reels / Shorts le samedi à 21 h, LinkedIn à 8 h 30, et YouTube le mardi (enquête) et le jeudi (ma voix ou visite) à 18 h.'],
   ['Le public', 'Instagram : 81 % d’hommes, 16 % de 18–24 ans. Un public jeune et masculin, sensible au contenu « culture et histoire » autant qu’au conseil pratique.']
 ];
 
@@ -60,4 +62,5 @@ const polls = [
   { id: 'p8', date: '2027-02-23', net: 'LinkedIn (sondage)', q: 'Rendu 3D ou illustration pour présenter un projet ?', opts: ['Rendu 3D', 'Illustration', 'Les deux'], why: 'Relié au post « Deux regards ».' }
 ];
 
+polls.push(...S.polls);
 module.exports = { posts, base, insights, polls };
