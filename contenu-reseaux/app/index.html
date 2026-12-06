@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier Ubuntu</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FAF7F3;--paper2:#F2ECE4;--ink:#2B2725;--mute:#7A716B;--line:#E2D9CE;--terra:#C8643C;--terraDk:#9E4526;--peach:#E7C7B2;--sand:#EDE3D6;--teal:#0b6e6e;--ochre:#D49A1E;--ok:#3E7C4F}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand small{font:700 10px Archivo;letter-spacing:.18em;color:var(--mute)}
+.brand b{font:900 20px Archivo;letter-spacing:-.02em}
+nav{display:flex;gap:4px;background:var(--paper2);padding:4px;border-radius:10px}
+nav button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--mute)}
+nav button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0001}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn.pri:hover{background:var(--terraDk)}
+.btn.sm{padding:4px 9px;font-size:13px}
+#sync{font-size:12px;color:var(--mute)}
+main{padding:20px 24px 60px;max-width:1400px;margin:0 auto}
+.view[hidden]{display:none}
+/* Calendrier */
+.calbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.calbar h2{font:900 30px Archivo;letter-spacing:-.03em;margin:0 8px 0 0;text-transform:capitalize;min-width:230px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chipf{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:13px}
+.chipf[aria-pressed=false]{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:#fff;border-radius:4px}
+.dow{font:700 11px Archivo;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper2)}
+.cell{min-width:0;min-height:118px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;position:relative}
+.cell.out{background:var(--paper)}
+.cell.out .num{opacity:.35}
+.cell.today .num{background:var(--ink);color:#fff;border-radius:99px;padding:0 7px}
+.cell.drop{background:#FBEDE5;outline:2px dashed var(--terra);outline-offset:-3px}
+.num{font:700 12px Archivo;align-self:flex-start}
+.add{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--mute);opacity:0;font-size:18px;line-height:1;padding:2px 6px;border-radius:5px}
+.cell:hover .add{opacity:1}.add:hover{background:var(--paper2)}
+.ev{display:flex;align-items:center;gap:6px;border:0;text-align:left;width:100%;background:var(--sand);border-left:4px solid var(--c);border-radius:5px;padding:4px 6px;font-size:12.5px;line-height:1.25;cursor:grab}
+.ev:hover{filter:brightness(.97)}
+.ev .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ev .h{color:var(--mute);font-variant-numeric:tabular-nums;font-size:11.5px}
+.ev .st{width:8px;height:8px;border-radius:99px;flex:none}
+.ev.poll{background:#fff;border:1px dashed var(--line);border-left:4px solid var(--teal);cursor:pointer}
+.agenda{display:none}
+/* Statuts */
+.s-Idée{background:#BDB4AC}.s-À_tourner{background:var(--ochre)}.s-À_produire{background:#E08A5A}.s-Prêt{background:var(--teal)}.s-Programmé{background:#4466AA}.s-Publié{background:var(--ok)}
+/* Panneau */
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 40px #0002;z-index:20;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+#panel.open{transform:none}
+.ph{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.ph input{flex:1;border:0;font:900 24px Archivo;letter-spacing:-.02em;padding:2px 0;min-width:0;background:none}
+.ph input:focus{outline:none;border-bottom:2px solid var(--terra)}
+.pb{overflow:auto;padding:16px 20px 30px;display:flex;flex-direction:column;gap:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font:700 11px Archivo;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+label.f input,label.f select,label.f textarea{font:14px Inter;letter-spacing:0;text-transform:none;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff}
+label.f textarea{min-height:120px;resize:vertical;line-height:1.45}
+.nets{display:flex;gap:6px;flex-wrap:wrap}
+.nets label{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
+.nets input{accent-color:var(--terra)}
+.slides{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.slides img{height:190px;border-radius:4px;border:1px solid var(--line);flex:none;cursor:zoom-in}
+.caphead{display:flex;align-items:center;justify-content:space-between}
+.danger{color:#A33;border-color:#E9C9C9}
+#zoom{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}
+#zoom img{max-height:92vh;max-width:92vw}
+/* Analyse */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.card .k{font:700 11px Archivo;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.card .v{font:900 40px Archivo;letter-spacing:-.03em;margin:4px 0}
+.card .d{font-size:13px;color:var(--mute)}
+h3{font:900 22px Archivo;letter-spacing:-.02em;margin:26px 0 12px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.ins .card b{display:block;font:800 16px Archivo;margin-bottom:6px}
+.ins .card{border-left:4px solid var(--terra)}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font:700 11px Archivo;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--paper2)}
+td input{width:90px;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.chart{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px}
+.progress{display:flex;gap:14px;flex-wrap:wrap}
+.bar{height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--terra)}
+/* Sondages */
+.polls{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.poll .q{font:800 18px Archivo;letter-spacing:-.01em;margin:6px 0 4px}
+.poll .meta{font-size:12.5px;color:var(--mute)}
+.opt{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.opt .bar{margin-top:3px}
+.opt input{border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%}
+.poll .why{font-size:13px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--mute)}
+.tag{display:inline-block;font:700 10.5px Archivo;letter-spacing:.12em;text-transform:uppercase;background:var(--paper2);border-radius:5px;padding:3px 7px}
+.tag.done{background:#DDEEDF;color:var(--ok)}
+.intro{max-width:780px;color:var(--mute);margin:0 0 16px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+#toast.on{opacity:1}
+@media (max-width:760px){
+  header{padding:10px 14px}main{padding:14px}
+  .grid{display:none}.agenda{display:flex;flex-direction:column;gap:8px}
+  .agenda .day{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+  .agenda .day>b{font:800 13px Archivo;display:block;margin-bottom:6px;text-transform:capitalize}
+  .agenda .ev{margin-bottom:4px;font-size:14px;padding:7px 8px}
+  .calbar h2{font-size:24px;min-width:0}
+  .row3{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><small>KEVIN KOUAWO — UBUNTU ARCHITECTURE</small><b>Calendrier éditorial</b></div>
+  <nav role="tablist">
+    <button role="tab" data-v="cal" aria-selected="true">Calendrier</button>
+    <button role="tab" data-v="ana" aria-selected="false">Analyse</button>
+    <button role="tab" data-v="son" aria-selected="false">Sondages</button>
+  </nav>
+  <span class="sp"></span>
+  <span id="sync">Chargement…</span>
+  <button class="btn" id="notif" hidden>Activer les rappels</button>
+  <button class="btn pri" id="install" hidden>Installer comme application</button>
+</header>
+<main>
+  <section class="view" id="v-cal">
+    <div class="calbar">
+      <button class="btn" id="prev" aria-label="Mois précédent">←</button>
+      <h2 id="mtitle"></h2>
+      <button class="btn" id="next" aria-label="Mois suivant">→</button>
+      <button class="btn" id="today">Aujourd’hui</button>
+      <span class="sp"></span>
+      <button class="btn pri" id="newpost">+ Nouveau post</button>
+    </div>
+    <div class="calbar">
+      <div class="filters" id="filters"></div>
+      <span class="sp"></span>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="agenda" id="agenda"></div>
+  </section>
+
+  <section class="view" id="v-ana" hidden>
+    <p class="intro">Point de départ relevé sur vos captures d’écran du 6 décembre 2026, puis vos relevés mensuels. Notez chaque début de mois vos abonnés et vos vues : la courbe et l’avancement vers les objectifs 2027 se mettent à jour.</p>
+    <div class="cards" id="basecards"></div>
+    <h3>Avancement du calendrier</h3>
+    <div class="cards" id="progress"></div>
+    <h3>Relevés mensuels</h3>
+    <table><thead><tr><th>Mois</th><th>Instagram</th><th>Facebook</th><th>LinkedIn</th><th>YouTube</th><th>TikTok</th><th>Vues du mois (total)</th></tr></thead><tbody id="stats"></tbody></table>
+    <div class="chart"><svg id="chart" viewBox="0 0 900 240" width="100%" role="img" aria-label="Évolution des abonnés"></svg></div>
+    <h3>Ce que vos chiffres disent</h3>
+    <div class="ins" id="insights"></div>
+  </section>
+
+  <section class="view" id="v-son" hidden>
+    <p class="intro">Huit sondages répartis sur janvier et février pour savoir ce que votre public aime, d’où il vient et ce qu’il attend. Publiez-le à la date indiquée, puis notez les votes ici (en pourcentage ou en nombre) : le gagnant oriente les prochains posts.</p>
+    <div class="polls" id="polls"></div>
+  </section>
+</main>
+
+<aside id="panel" aria-label="Détail du post">
+  <div class="ph">
+    <input id="f-title" aria-label="Titre">
+    <button class="btn" id="close" aria-label="Fermer">✕</button>
+  </div>
+  <div class="pb">
+    <div class="row3">
+      <label class="f">Date<input type="date" id="f-date"></label>
+      <label class="f">Heure<input type="time" id="f-time"></label>
+      <label class="f">LinkedIn<input type="time" id="f-timeLi"></label>
+    </div>
+    <div class="row">
+      <label class="f">Catégorie<select id="f-cat"></select></label>
+      <label class="f">Statut<select id="f-status"></select></label>
+    </div>
+    <label class="f">Format<input id="f-format"></label>
+    <div><div class="f" style="font:700 11px Archivo;letter-spacing:.12em;color:var(--mute);margin-bottom:6px">RÉSEAUX</div><div class="nets" id="f-nets"></div></div>
+    <div id="f-slides-wrap"><div class="caphead"><span class="f" style="font:700 11px Archivo;letter-spacing:.12em;color:var(--mute)">VISUELS</span><span id="f-count" style="font-size:12px;color:var(--mute)"></span></div><div class="slides" id="f-slides"></div></div>
+    <label class="f"><span class="caphead">Légende Instagram · Facebook · TikTok <button class="btn sm" data-copy="f-ig">Copier</button></span><textarea id="f-ig"></textarea></label>
+    <label class="f"><span class="caphead">Légende LinkedIn <button class="btn sm" data-copy="f-li">Copier</button></span><textarea id="f-li"></textarea></label>
+    <label class="f">Notes de tournage / idées<textarea id="f-notes" style="min-height:80px"></textarea></label>
+    <div style="display:flex;gap:8px"><button class="btn danger" id="del">Supprimer</button><span class="sp"></span><button class="btn" id="dup">Dupliquer</button></div>
+  </div>
+</aside>
+<div id="zoom"><img alt=""></div>
+<div id="toast" role="status"></div>
+
+<script id="data" type="application/json">{"posts":[{"id":"maison-lawson","date":"2027-01-04","time":"18:30","timeLi":"08:30","cat":"Projet","format":"Carrousel","title":"Maison Lawson","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-04-maison-lawson","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg"],"ig":"Une maison de famille qui grandit en hauteur.\n\nCinq niveaux à Aného, empilés autour d’un patio ouvert sur le ciel. Le claustra azikpe, motif du tabouret royal, dessine au sol des ombres qui changent avec les heures. Chaque balcon blanc ondule sur un rythme différent, comme une vague qui traverse la façade terracotta.\n\nAu sommet : salle commune, mur de la mémoire et apatam sous un auvent blanc.\n\nFaites défiler pour la visite →\nUn projet en tête ? Écrivez-nous en message privé.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Aného","li":"Maison Lawson, Aného (Togo) : une maison familiale sur cinq niveaux.\n\nLe programme demandait de loger plusieurs générations sur une parcelle compacte. Notre réponse : construire en hauteur, autour d’un patio qui apporte lumière et ventilation naturelle à chaque étage.\n\nTrois choix de conception :\n• Un claustra azikpe (motif du tabouret royal) qui filtre le soleil et protège l’intimité.\n• Des balcons dont l’allège ondule, pour ombrer la façade et lui donner une identité.\n• Un toit familial partagé : salle commune, mur de la mémoire, apatam.\n\n#Architecture #Togo #ArchitectureAfricaine","notes":""},{"id":"le-claustra","date":"2027-01-06","time":"18:30","timeLi":"08:30","cat":"Savoir-faire","format":"Carrousel","title":"Le claustra","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-06-le-claustra","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg"],"ig":"Le claustra n’est pas une décoration. C’est une machine climatique.\n\n1. Il filtre le soleil direct et ne laisse entrer qu’une lumière douce.\n2. Il laisse passer la brise : la chaleur ne s’accumule pas.\n3. Il protège l’intimité : on voit dehors sans être vu.\n\nEt quand le motif vient de notre culture, comme l’azikpe de la Maison Lawson, il raconte aussi une histoire.\n\nEnregistrez ce post pour votre futur projet.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Claustra #ArchitectureBioclimatique","li":"Le claustra, un dispositif bioclimatique trop souvent réduit à un ornement.\n\nSous notre climat, un mur perforé remplit trois fonctions à la fois :\n• protection solaire (il arrête le rayonnement direct),\n• ventilation naturelle (l’air circule en continu),\n• intimité (les vues obliques depuis la rue sont coupées).\n\nÀ la Maison Lawson, nous avons choisi le motif azikpe, le tabouret royal : le même élément ventile, ombre et transmet une mémoire.\n\n#Architecture #Togo #ArchitectureAfricaine #Bioclimatique","notes":""},{"id":"les-fondateurs","date":"2027-01-08","time":"16:00","timeLi":"08:30","cat":"Studio","format":"Carrousel","title":"Les fondateurs","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-08-les-fondateurs","files":["01.jpg","02.jpg","03.jpg"],"ig":"Derrière Ubuntu Architecture, trois concepteurs en architecture.\n\nKouawo Kevin, Kebe Koulouhar Stéphane et Latey Kodjo Christ Hénoc. Une même conviction : construire, c’est relier la terre à la lumière, la mémoire au présent, et chaque personne à celles qui l’entourent.\n\nUbuntu : « je suis parce que nous sommes ».\n\nBienvenue chez nous. Dites-nous en commentaire ce que vous aimeriez voir cette année.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale","li":"Nouvelle année, l’occasion de présenter l’équipe d’Ubuntu Architecture.\n\nNous sommes trois concepteurs en architecture : Kouawo Kevin, Kebe Koulouhar Stéphane et Latey Kodjo Christ Hénoc.\n\nNotre approche tient en trois points :\n1. Ancrer chaque projet dans les savoir-faire africains (terre, brique, claustra, motifs).\n2. Concevoir de façon bioclimatique, pour bâtir moins mais mieux.\n3. Écouter avant de dessiner : les habitants, le site, la culture.\n\nCette année, nous partagerons ici nos projets, nos méthodes et ce que l’architecture vernaculaire peut apprendre au bâtiment contemporain.\n\n#Architecture #Togo #ArchitectureAfricaine","notes":""},{"id":"reel-claustra","date":"2027-01-09","time":"21:00","timeLi":"","cat":"Reel","format":"Reel face caméra","title":"Ce mur troué refroidit la maison","status":"À tourner","nets":["instagram","facebook","tiktok"],"dir":"","files":[],"ig":"","li":"","notes":"Face caméra devant le claustra de la Maison Lawson. Accroche : « Ce mur plein de trous fait baisser la température. » Montrer la lumière qui bouge au sol."},{"id":"villa-l","date":"2027-01-11","time":"18:30","timeLi":"08:30","cat":"Projet","format":"Carrousel","title":"Villa L","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-11-villa-l","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg"],"ig":"Posée sur une pente verdoyante à Kpalimé.\n\nLa Villa L s’ancre dans son paysage avec des volumes bas où se mêlent murs en pisé, grandes baies vitrées et une colonne de pierre. À l’intérieur, un voyage sensoriel : la terre damée, le bois, la lumière, et les monts en toile de fond.\n\nFaites défiler pour la visite →\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Kpalimé #Pisé","li":"Villa L, Kpalimé (Togo).\n\nLe site, une pente boisée face aux monts, a dicté le projet : des volumes bas qui suivent le terrain plutôt que de le dominer.\n\nMatériaux : murs en pisé (terre damée), pierre, bois et grandes baies vitrées. Le pisé apporte une inertie thermique précieuse ; les baies ouvrent la maison sur le paysage.\n\n#Architecture #Togo #ArchitectureAfricaine #Pisé","notes":""},{"id":"la-terre-crue","date":"2027-01-13","time":"18:30","timeLi":"08:30","cat":"Savoir-faire","format":"Carrousel","title":"La terre crue","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-13-la-terre-crue","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg"],"ig":"Un mur en terre, c’est un climatiseur qui ne consomme rien.\n\nLe secret : l’inertie thermique. Un mur épais en terre absorbe la chaleur le jour et la restitue la nuit, avec plusieurs heures de décalage. Dedans, la température varie beaucoup moins que dehors.\n\nLe pisé, c’est cette terre damée couche par couche dans un coffrage. On le retrouve à la Villa L.\n\nEnregistrez, partagez à quelqu’un qui construit.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #TerreCrue #Pisé #ConstructionDurable","li":"La terre crue reste l’un des matériaux les plus performants pour notre climat.\n\nSon atout principal : l’inertie thermique. Un mur épais amortit les variations de température extérieures et les décale de plusieurs heures. Résultat : des intérieurs plus stables, moins dépendants de la climatisation.\n\nLe pisé (terre damée par couches dans un coffrage) en est une mise en œuvre contemporaine, que nous avons utilisée pour la Villa L à Kpalimé.\n\n#Architecture #Togo #ArchitectureAfricaine #ConstructionDurable","notes":""},{"id":"5-questions-avant-de-construire","date":"2027-01-15","time":"16:00","timeLi":"08:30","cat":"Conseil","format":"Carrousel","title":"5 questions avant de construire","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-15-5-questions-avant-de-construire","files":["01.jpg","02.jpg","03.jpg","04.jpg"],"ig":"Avant de construire, 5 questions à se poser (et à poser à son concepteur).\n\n1. Quel est mon budget total, imprévus compris ?\n2. Mon terrain est-il en règle ?\n3. De quoi aurai-je besoin dans 10 ans ?\n4. Que dit le site : soleil, vent, pente, sol ?\n5. Qui suivra le chantier ?\n\nUne bonne maison commence par de bonnes questions. Enregistrez ce post et envoyez-le à quelqu’un qui a un projet.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #ConstruireAuTogo #ConseilConstruction","li":"Construire au Togo : 5 questions à se poser avant le premier plan.\n\n1. Le budget total, et pas seulement le gros œuvre (études, finitions, imprévus).\n2. La situation juridique du terrain, à vérifier avant tout engagement.\n3. Les besoins à 10 ans : une maison qui peut évoluer coûte moins cher qu’une extension improvisée.\n4. Le site : orientation, vents, pente, nature du sol.\n5. Le suivi de chantier : qui contrôle, à quelle fréquence ?\n\nCes réponses forment la base du programme sur lequel nous travaillons avec chaque client.\n\n#Architecture #Togo #ArchitectureAfricaine #Construction","notes":""},{"id":"reel-terre","date":"2027-01-16","time":"21:00","timeLi":"","cat":"Reel","format":"Reel face caméra","title":"Un mur en terre contre la clim","status":"À tourner","nets":["instagram","facebook","tiktok"],"dir":"","files":[],"ig":"","li":"","notes":"Accroche chiffrée : « Ce mur ne consomme rien et garde la maison fraîche jusqu’au soir. » Plan serré sur le pisé de la Villa L, puis schéma jour / nuit."},{"id":"eglise-le-creux","date":"2027-01-18","time":"18:30","timeLi":"08:30","cat":"Projet","format":"Carrousel","title":"Église Le Creux","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-18-eglise-le-creux","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg"],"ig":"Deux voiles de béton qui ne se touchent jamais.\n\nPliés en facettes comme une pierre taillée, ils s’élèvent jusqu’à vingt-cinq mètres. Entre eux, une fente de lumière court sur tout le faîtage : côté parvis, elle devient l’entrée ; côté chœur, elle s’ouvre derrière une grande croix à contre-jour.\n\nÀ l’intérieur, environ quatre cents places en chêne, sous une lumière qui tombe d’en haut.\n\nFaites défiler →\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #ArchitectureSacrée #Église","li":"Église Le Creux, Lomé (Togo).\n\nLe concept : deux voiles de béton brut, pliés en facettes, qui s’élèvent jusqu’à 25 m sans jamais se toucher. La fente qui les sépare devient la source de lumière unique de la nef, et se replie aux extrémités pour former l’entrée et encadrer la croix du chœur.\n\nLe mobilier liturgique reprend le langage du bâtiment : autel de pierre blanche aux ailes chanfreinées, ambon à facettes.\n\n#Architecture #Togo #ArchitectureAfricaine #ArchitectureSacrée","notes":""},{"id":"koutammakou","date":"2027-01-20","time":"18:30","timeLi":"08:30","cat":"Savoir-faire","format":"Carrousel","title":"Koutammakou","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-20-koutammakou","files":["01.jpg","02.jpg","03.jpg","04.jpg"],"ig":"Le Togo a un patrimoine mondial. Le connaissez-vous ?\n\nAu nord-est du pays, à la frontière du Bénin, le Koutammakou est le pays des Batammariba. Leurs maisons-tours en terre, les takienta, réunissent tout sous un même toit : animaux, cuisine, chambres à l’étage, greniers coiffés de paille. Le toit-terrasse sert de cour pour sécher les récoltes.\n\nPaysage inscrit à l’UNESCO depuis 2004.\n\nCe qu’on en retient pour construire aujourd’hui → dernière slide.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Koutammakou #Batammariba #Takienta #PatrimoineAfricain","li":"Le Koutammakou, pays des Batammariba (nord-est du Togo et nord-ouest du Bénin), est inscrit au patrimoine mondial de l’UNESCO depuis 2004.\n\nSes maisons-tours en terre, les takienta, offrent des leçons très actuelles :\n• superposer les usages sur une emprise réduite,\n• faire du toit un espace habitable,\n• construire avec les ressources du lieu.\n\nCe sont des principes que nous cherchons à transposer dans nos projets urbains.\n\n#Architecture #Togo #ArchitectureAfricaine #Patrimoine","notes":""},{"id":"lire-un-plan","date":"2027-01-22","time":"16:00","timeLi":"08:30","cat":"Conseil","format":"Carrousel","title":"Lire un plan","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-22-lire-un-plan","files":["01.jpg","02.jpg","03.jpg","04.jpg"],"ig":"Vous avez reçu les plans de votre maison… et vous ne savez pas les lire ?\n\n4 repères suffisent :\n1. L’échelle : à 1/100, 1 cm = 1 m.\n2. Les cotes : les vraies dimensions, en mètres.\n3. Le nord : il dit d’où viennent le soleil et la brise.\n4. Les portes : l’arc montre le sens d’ouverture.\n\nComprendre son plan, c’est pouvoir donner son avis au bon moment. Enregistrez ce post.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #LirePlan #ConstruireAuTogo","li":"Un client qui sait lire ses plans prend de meilleures décisions, plus tôt, et à moindre coût.\n\nQuatre repères à connaître :\n1. L’échelle (1/100 : 1 cm = 1 m).\n2. Les cotes, qui priment toujours sur la mesure au dessin.\n3. L’orientation (le nord), déterminante pour le confort thermique.\n4. La représentation des ouvertures (sens d’ouverture des portes).\n\nNous prenons toujours le temps de parcourir les plans avec nos clients avant validation.\n\n#Architecture #Togo #ArchitectureAfricaine","notes":""},{"id":"reel-koutammakou","date":"2027-01-23","time":"21:00","timeLi":"","cat":"Reel","format":"Reel face caméra","title":"Le patrimoine mondial que le Togo oublie","status":"À tourner","nets":["instagram","facebook","tiktok"],"dir":"","files":[],"ig":"","li":"","notes":"Format enquête (celui qui marche le mieux) : « Le Togo a un site classé UNESCO. Presque personne ne le connaît. » Images du Koutammakou, takienta."},{"id":"restaurant-africain","date":"2027-01-25","time":"18:30","timeLi":"08:30","cat":"Projet","format":"Carrousel","title":"Restaurant Africain","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-25-restaurant-africain","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg"],"ig":"On y vient autant pour le lieu que pour la table.\n\nUne façade en terre cuite percée d’arches vitrées. À l’intérieur, des niches végétales voûtées, des assises sculpturales et un comptoir en terre. Chaque détail prolonge l’expérience culinaire.\n\nFaites défiler →\nVous ouvrez un restaurant, un café, une boutique ? Parlons-en.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #DesignIntérieur #Restaurant #ArchitectureCommerciale","li":"Restaurant Africain : quand l’architecture fait partie de l’offre.\n\nPour un commerce de restauration, le lieu est un argument. Nous avons conçu une identité cohérente de la rue jusqu’au comptoir : façade en terre cuite et arches vitrées, niches végétales voûtées, assises sculpturales, comptoir en terre.\n\nVous portez un projet commercial ? Nous serions ravis d’en discuter.\n\n#Architecture #Togo #ArchitectureAfricaine #DesignCommercial","notes":""},{"id":"la-voute-nubienne","date":"2027-01-27","time":"18:30","timeLi":"08:30","cat":"Savoir-faire","format":"Carrousel","title":"La voûte nubienne","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-27-la-voute-nubienne","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg"],"ig":"Couvrir une maison sans bois, sans tôle, sans coffrage. C’est possible depuis des millénaires.\n\nLa voûte nubienne, héritée de la Nubie antique, se construit avec des briques de terre posées en rangées inclinées, chacune appuyée sur la précédente. Résultat : un toit frais, silencieux sous la pluie, fait de terre locale.\n\nAujourd’hui, la technique est enseignée et diffusée dans plusieurs pays du Sahel.\n\nLa leçon : optimiser la forme avant la matière.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #VoûteNubienne #TerreCrue #Sahel","li":"La voûte nubienne : une réponse millénaire à un problème très actuel.\n\nDans les régions où le bois est rare, cette technique permet de couvrir un bâtiment uniquement avec des briques de terre, sans coffrage. Les rangées sont posées inclinées et s’appuient les unes sur les autres.\n\nAvantages : confort thermique bien supérieur à la tôle, matériaux locaux, savoir-faire transmissible. Elle est aujourd’hui enseignée et diffusée dans plusieurs pays du Sahel.\n\nUne leçon de conception : la géométrie peut remplacer la matière.\n\n#Architecture #Togo #ArchitectureAfricaine #ConstructionDurable","notes":""},{"id":"les-etapes-d-un-projet","date":"2027-01-29","time":"16:00","timeLi":"08:30","cat":"Conseil","format":"Carrousel","title":"Les étapes d’un projet","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-01-29-les-etapes-d-un-projet","files":["01.jpg","02.jpg","03.jpg","04.jpg"],"ig":"Comment se déroule un projet de construction ? En 6 étapes.\n\n1. L’écoute : besoins, budget, terrain.\n2. L’esquisse : les premières idées.\n3. L’avant-projet : plans, façades, images 3D.\n4. Le permis de construire.\n5. Les plans d’exécution pour consulter les entreprises.\n6. Le chantier, jusqu’à la remise des clés.\n\nÀ quelle étape en êtes-vous ? Dites-le en commentaire.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #ConstruireAuTogo #ProjetDeConstruction","li":"Les 6 étapes d’un projet de construction, de la première rencontre à la remise des clés :\n\n1. Écoute et programme\n2. Esquisse\n3. Avant-projet (plans, façades, 3D)\n4. Dossier de permis de construire\n5. Plans d’exécution et consultation des entreprises\n6. Suivi de chantier\n\nChaque étape se valide avant de passer à la suivante : c’est ce qui protège le budget et les délais.\n\n#Architecture #Togo #ArchitectureAfricaine","notes":""},{"id":"reel-voute","date":"2027-01-30","time":"21:00","timeLi":"","cat":"Reel","format":"Reel face caméra","title":"Un toit sans bois, sans tôle, sans coffrage","status":"À tourner","nets":["instagram","facebook","tiktok"],"dir":"","files":[],"ig":"","li":"","notes":"Accroche : « On peut couvrir une maison avec uniquement de la terre. » Animation des rangées inclinées."},{"id":"duplex-bioclimatique","date":"2027-02-01","time":"18:30","timeLi":"08:30","cat":"Projet","format":"Carrousel","title":"Duplex Bioclimatique","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-01-duplex-bioclimatique","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg"],"ig":"Une large toiture qui protège du soleil et laisse l’air circuler.\n\nLe Duplex Bioclimatique s’abrite sous un grand porte-à-faux. Murs de pierre, brise-soleil verticaux et grandes baies ouvrent la maison sur le jardin et le bassin. À l’intérieur, l’art contemporain africain et les murs en gabion donnent à chaque pièce une présence brute et chaleureuse.\n\nFaites défiler →\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Bioclimatique #Villa","li":"Duplex Bioclimatique : le confort par la conception plutôt que par la machine.\n\nLes choix clés :\n• une large toiture en porte-à-faux qui ombre les façades,\n• des brise-soleil verticaux contre le soleil bas,\n• des murs en pierre et en gabion pour l’inertie,\n• de grandes baies pour la ventilation traversante.\n\n#Architecture #Togo #ArchitectureAfricaine #Bioclimatique","notes":""},{"id":"la-toiture-debordante","date":"2027-02-03","time":"18:30","timeLi":"08:30","cat":"Savoir-faire","format":"Carrousel","title":"La toiture débordante","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-03-la-toiture-debordante","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg"],"ig":"Le meilleur climatiseur ? Un toit qui dépasse.\n\nSous les tropiques, le soleil de midi tombe presque à la verticale : un débord de toiture garde les murs à l’ombre. En prime, il éloigne la pluie des façades.\n\nLe matin et le soir, le soleil est bas : des brise-soleil verticaux prennent le relais.\n\nC’est le principe du Duplex Bioclimatique. Enregistrez ce post.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Bioclimatique #Toiture #ConfortThermique","li":"Le débord de toiture : l’un des dispositifs bioclimatiques les plus efficaces sous les tropiques.\n\n1. Protection solaire : le soleil de midi étant presque vertical, un débord suffit à ombrer façades et vitrages.\n2. Protection contre la pluie : enduits et menuiseries durent plus longtemps.\n3. Complément nécessaire : des brise-soleil verticaux à l’est et à l’ouest, pour le soleil bas du matin et du soir.\n\nAppliqué au Duplex Bioclimatique.\n\n#Architecture #Togo #ArchitectureAfricaine #Bioclimatique","notes":""},{"id":"construire-depuis-la-diaspora","date":"2027-02-05","time":"16:00","timeLi":"08:30","cat":"Conseil","format":"Carrousel","title":"Construire depuis la diaspora","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-05-construire-depuis-la-diaspora","files":["01.jpg","02.jpg","03.jpg"],"ig":"Vous vivez à l’étranger et vous voulez construire au Togo ? 4 règles d’or.\n\n1. Un interlocuteur unique, responsable du projet.\n2. Payer à l’avancement : chaque versement = une étape vérifiée.\n3. Des photos et vidéos datées du chantier, chaque semaine.\n4. Tout par écrit : plans validés, devis, contrat.\n\nOn a tous entendu une histoire de chantier qui a mal tourné. Ces règles les évitent.\n\nPartagez à un proche de la diaspora.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Diaspora #DiasporaTogolaise #ConstruireAuPays","li":"Construire au pays depuis l’étranger : 4 règles qui évitent la plupart des mauvaises surprises.\n\n1. Un interlocuteur unique et responsable.\n2. Des paiements indexés sur l’avancement réel des travaux.\n3. Un reporting régulier : photos et vidéos datées, chaque semaine.\n4. Une documentation écrite : plans validés, devis détaillés, contrat.\n\nC’est le cadre que nous proposons à nos clients de la diaspora.\n\n#Architecture #Togo #ArchitectureAfricaine #Diaspora","notes":""},{"id":"reel-debord","date":"2027-02-06","time":"21:00","timeLi":"","cat":"Reel","format":"Reel face caméra","title":"Le toit qui remplace la clim","status":"À tourner","nets":["instagram","facebook","tiktok"],"dir":"","files":[],"ig":"","li":"","notes":"Comparer deux façades à 14 h : une ombrée par un débord, une exposée. Finir sur le Duplex."},{"id":"chambre-terracotta","date":"2027-02-08","time":"18:30","timeLi":"08:30","cat":"Projet","format":"Carrousel","title":"Chambre Terracotta","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-08-chambre-terracotta","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg"],"ig":"Un sanctuaire né de la terre.\n\nMurs et sol fusionnent dans une même teinte ocre. Le lit semble creusé à même le sol. La lumière, filtrée par un grand claustra géométrique, dessine une frontière poreuse avec l’extérieur. Des masques blancs veillent en silence.\n\nLe minimalisme contemporain en dialogue avec l’artisanat.\n\nFaites défiler →\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #ArchitectureIntérieure #DesignIntérieur #Terracotta","li":"Chambre Terracotta, un projet d’architecture intérieure.\n\nL’intention : un refuge d’ancrage. Une seule teinte ocre pour les murs et le sol, un lit intégré au sol, un claustra géométrique qui filtre la lumière et des objets d’artisanat comme seuls ornements.\n\nL’architecture intérieure fait aussi partie de notre pratique : chambres, séjours, commerces.\n\n#Architecture #Togo #ArchitectureAfricaine #ArchitectureIntérieure","notes":""},{"id":"djenne","date":"2027-02-10","time":"18:30","timeLi":"08:30","cat":"Savoir-faire","format":"Carrousel","title":"Djenné","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-10-djenne","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg"],"ig":"Le plus grand édifice en terre crue du monde est entretenu par toute une ville.\n\nLa Grande Mosquée de Djenné, au Mali, reconstruite en 1907. Ses murs en banco (terre, eau, paille) sont hérissés de toron, des pieux de palmier qui servent d’échafaudage permanent. Chaque année, les habitants posent ensemble une nouvelle couche d’enduit : le crépissage.\n\nLa leçon : un bâtiment durable, c’est un bâtiment qu’on sait entretenir.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Djenné #Mali #TerreCrue #PatrimoineAfricain","li":"Djenné (Mali) : une leçon de durabilité.\n\nLa Grande Mosquée, reconstruite en 1907, est souvent citée comme le plus grand édifice en terre crue au monde. Sa longévité repose sur un entretien annuel collectif, le crépissage, facilité par des pieux de palmier intégrés aux murs (les toron).\n\nPour nous, concepteurs, la leçon est claire : penser la maintenance dès la conception fait partie de la durabilité.\n\n#Architecture #Togo #ArchitectureAfricaine #Patrimoine","notes":""},{"id":"orienter-sa-maison","date":"2027-02-12","time":"16:00","timeLi":"08:30","cat":"Conseil","format":"Carrousel","title":"Orienter sa maison","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-12-orienter-sa-maison","files":["01.jpg","02.jpg","03.jpg","04.jpg"],"ig":"L’erreur qui rend une maison invivable l’après-midi : trop d’ouvertures à l’ouest.\n\nPrès de l’équateur, le soleil de midi est presque vertical : un débord de toit suffit. Mais le soleil bas de l’après-midi frappe les façades ouest de plein fouet.\n\n✔ Grandes baies au nord et au sud\n✔ Garage, rangements, salles d’eau à l’ouest\n✔ La maison ouverte à la brise, mais protégée du soleil\n\nEnregistrez avant de dessiner votre maison.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Orientation #Bioclimatique #ConstruireAuTogo","li":"Orientation : la décision de conception la moins chère et la plus efficace.\n\nAu Togo, proche de l’équateur :\n• le soleil de midi, presque vertical, se maîtrise avec un simple débord de toiture ;\n• le soleil bas de l’est et surtout de l’ouest est le plus pénalisant.\n\nConséquences : privilégier les grandes ouvertures au nord et au sud, placer les espaces de service à l’ouest, et ouvrir la maison aux vents dominants.\n\n#Architecture #Togo #ArchitectureAfricaine #Bioclimatique","notes":""},{"id":"reel-ouest","date":"2027-02-13","time":"21:00","timeLi":"","cat":"Reel","format":"Reel face caméra","title":"Pourquoi ta maison étouffe l’après-midi","status":"À tourner","nets":["instagram","facebook","tiktok"],"dir":"","files":[],"ig":"","li":"","notes":"Accroche : « Si ta chambre est un four à 16 h, regarde où sont tes fenêtres. » Soleil de l’ouest, conseils simples."},{"id":"ubuntu-house","date":"2027-02-15","time":"18:30","timeLi":"08:30","cat":"Projet","format":"Carrousel","title":"Ubuntu House","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-15-ubuntu-house","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg"],"ig":"Une maison qui porte le nom du studio.\n\nSa longue façade terracotta, couronnée d’un moucharabieh, s’ouvre sur un bassin paisible. À l’intérieur, la lumière caresse des murs chaleureux et de grandes toiles racontent l’histoire et l’architecture africaines.\n\nUbuntu : un refuge pensé pour le partage.\n\nFaites défiler →\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Villa #DesignAfricain","li":"Ubuntu House : le projet qui résume notre démarche.\n\nUne façade terracotta protégée par un moucharabieh, un séjour en contrebas pensé pour se rassembler, un bassin qui rafraîchit l’air et des œuvres qui racontent l’architecture africaine.\n\n« Je suis parce que nous sommes » : une maison conçue pour le partage.\n\n#Architecture #Togo #ArchitectureAfricaine","notes":""},{"id":"ventilation-traversante","date":"2027-02-17","time":"18:30","timeLi":"08:30","cat":"Savoir-faire","format":"Carrousel","title":"Ventilation traversante","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-17-ventilation-traversante","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg"],"ig":"Pourquoi certaines pièces restent étouffantes malgré la fenêtre ouverte ?\n\nParce que l’air a besoin d’une entrée ET d’une sortie.\n\n1. Deux ouvertures sur des façades opposées : l’air traverse.\n2. Une seule façade ouverte : l’air tourne et stagne.\n3. Bonus : une entrée basse et une sortie haute créent un tirage, même sans vent.\n\nEnregistrez ce post pour votre prochain plan.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #VentilationNaturelle #Bioclimatique","li":"Ventilation traversante : un principe simple, souvent oublié dans les plans.\n\n• Une pièce ventilée naturellement a besoin d’ouvertures sur deux façades opposées.\n• Les orienter face aux vents dominants (à Lomé, la brise de mer du sud-ouest) multiplie l’effet.\n• Combiner entrée basse et sortie haute crée un tirage thermique, même par temps calme.\n\nÀ l’Ubuntu House, le séjour est traversant : claustra d’un côté, baies vitrées de l’autre.\n\n#Architecture #Togo #ArchitectureAfricaine #Bioclimatique","notes":""},{"id":"5-erreurs-de-construction","date":"2027-02-19","time":"16:00","timeLi":"08:30","cat":"Conseil","format":"Carrousel","title":"5 erreurs de construction","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-19-5-erreurs-de-construction","files":["01.jpg","02.jpg","03.jpg","04.jpg"],"ig":"5 erreurs de construction qui coûtent cher (et qu’on voit trop souvent).\n\n1. Copier un plan trouvé sur internet.\n2. Oublier le soleil : de grandes baies plein ouest.\n3. Négliger l’étude de sol.\n4. Sous-estimer le budget des finitions.\n5. Lancer un chantier sans suivi.\n\nLaquelle avez-vous déjà vue autour de vous ? Dites-le en commentaire.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #ConstruireAuTogo #ErreursDeConstruction","li":"5 erreurs que nous rencontrons régulièrement sur des projets de maison individuelle :\n\n1. Reprendre un plan type, conçu pour un autre contexte.\n2. Ignorer l’orientation (baies exposées à l’ouest).\n3. Se passer d’étude de sol.\n4. Sous-estimer le poste finitions.\n5. Construire sans suivi de chantier.\n\nChacune se corrige facilement au stade de la conception, et coûte cher une fois les murs montés.\n\n#Architecture #Togo #ArchitectureAfricaine","notes":""},{"id":"reel-ventilation","date":"2027-02-20","time":"21:00","timeLi":"","cat":"Reel","format":"Reel face caméra","title":"Fenêtre ouverte et pourtant pas d’air ?","status":"À tourner","nets":["instagram","facebook","tiktok"],"dir":"","files":[],"ig":"","li":"","notes":"Démonstration avec un ventilateur ou une fumée légère : une seule ouverture vs deux ouvertures opposées."},{"id":"deux-regards","date":"2027-02-22","time":"18:30","timeLi":"08:30","cat":"Projet","format":"Carrousel","title":"Deux regards","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-22-deux-regards","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg","07.jpg","08.jpg"],"ig":"Un projet, deux regards.\n\nLe rendu 3D montre la matière, la lumière, les proportions. L’illustration garde l’essentiel : l’intention, l’atmosphère, les couleurs.\n\nDuplex, Ubuntu House, Chambre Terracotta : lequel préférez-vous, illustration ou rendu ? Répondez en commentaire.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Illustration #Rendu3D #ArtArchitectural","li":"Rendu 3D ou illustration ?\n\nNous utilisons les deux. Le rendu 3D aide nos clients à se projeter : matériaux, lumière, proportions. L’illustration, elle, résume une intention en une image et raconte le projet autrement.\n\nTrois projets, deux regards : Duplex, Ubuntu House, Chambre Terracotta.\n\n#Architecture #Togo #ArchitectureAfricaine #Visualisation","notes":""},{"id":"le-patio","date":"2027-02-24","time":"18:30","timeLi":"08:30","cat":"Savoir-faire","format":"Carrousel","title":"Le patio","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-24-le-patio","files":["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg"],"ig":"Et si le cœur de la maison était… un vide ?\n\nLe patio fait trois choses à la fois :\n1. Il ventile : l’air chaud monte et s’échappe, l’air frais traverse les pièces (effet cheminée).\n2. Il éclaire toutes les pièces, même sur une parcelle étroite.\n3. Il rassemble la famille.\n\nUne idée ancienne en Afrique de l’Ouest, comme la case à impluvium de Casamance, que nous avons réinterprétée à la Maison Lawson.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale #Patio #Bioclimatique #ArchitectureVernaculaire","li":"Le patio, un dispositif aussi ancien qu’efficace.\n\n• Climat : par effet cheminée, l’air chaud s’évacue par le haut et l’air plus frais est aspiré à travers les pièces.\n• Lumière : sur une parcelle étroite ou mitoyenne, il apporte jour et ventilation à chaque pièce.\n• Usage : il devient l’espace commun de la maison.\n\nEn Casamance, la case à impluvium en est une version ancestrale. À la Maison Lawson, le patio structure cinq niveaux.\n\n#Architecture #Togo #ArchitectureAfricaine #Bioclimatique","notes":""},{"id":"ce-qui-nous-guide","date":"2027-02-26","time":"16:00","timeLi":"08:30","cat":"Studio","format":"Carrousel","title":"Ce qui nous guide","status":"Prêt","nets":["instagram","facebook","linkedin","tiktok"],"dir":"2027-02-26-ce-qui-nous-guide","files":["01.jpg","02.jpg","03.jpg","04.jpg"],"ig":"Trois phrases qui guident chacun de nos projets.\n\n« Construire, c’est relier. » Kouawo Kevin\n« Un lieu juste naît de l’écoute. » Kebe Koulouhar Stéphane\n« Avant de dessiner, il faut lire le site. » Latey Kodjo Christ Hénoc\n\nMerci d’avoir suivi ces deux premiers mois. La suite arrive en mars.\n\n#UbuntuArchitecture #ArchitectureAfricaine #Togo #Lomé #ArchitectureContemporaine #DesignAfricain #Architecture #ConceptionArchitecturale","li":"Deux mois de publications, l’occasion de revenir à ce qui guide notre travail.\n\n« Construire, c’est relier : la terre à la lumière, la mémoire au présent. » Kouawo Kevin\n« Un lieu juste naît de l’écoute. » Kebe Koulouhar Stéphane\n« Avant de dessiner, il faut lire le site. » Latey Kodjo Christ Hénoc\n\nMerci pour vos retours et vos messages. Si vous avez un projet en 2027, parlons-en.\n\n#Architecture #Togo #ArchitectureAfricaine","notes":""},{"id":"reel-patio","date":"2027-02-27","time":"21:00","timeLi":"","cat":"Reel","format":"Reel face caméra","title":"Le vide au cœur de la maison africaine","status":"À tourner","nets":["instagram","facebook","tiktok"],"dir":"","files":[],"ig":"","li":"","notes":"De la case à impluvium au patio de la Maison Lawson. Question finale : « Vous voulez un patio chez vous ? »"}],"base":[{"net":"instagram","label":"Instagram","followers":1100,"period":"90 jours","views":6070,"extra":"+21 abonnés nets (+32 / −11) · 76 % des vues viennent de non-abonnés"},{"net":"facebook","label":"Facebook","followers":542,"period":"365 jours","views":15100,"extra":"+258 abonnés nets · 912 visites du profil · 1 300 j’aime · 77 commentaires · 10 partages"},{"net":"linkedin","label":"LinkedIn","followers":911,"period":"365 jours","views":null,"extra":"+127 % sur un an · 38 % du secteur architecture · 8 % à Lomé"}],"insights":[["La vidéo fait presque toutes les vues","Sur Instagram, les reels font 5 100 vues sur 6 070 en 90 jours (84 %). Les publications n’en font que 466. Les carrousels construisent la crédibilité et les enregistrements, mais ce sont les reels qui amènent du monde : d’où un reel face caméra ajouté chaque samedi."],["Ce que le public aime : l’enquête avec un chiffre choc","Les 4 meilleures publications Facebook sont des enquêtes : « Guggenheim 89 M$ contre une école en terre à 30 000 $ » (1 728 vues), le détail caché de l’école Pritzker (447), Kéré « l’anomalie » (445), les bâtons de Djenné (337). La recette : un contraste chiffré, un « pourquoi ? », un visage face caméra."],["Les pics viennent des sorties groupées, puis tout retombe","Le 21–22 octobre (sortie de la vidéo YouTube), Instagram monte à environ 1 700 vues par jour. Entre deux pics, l’activité est presque nulle. La régularité (3 rendez-vous fixes par semaine) est le premier levier."],["Beaucoup de découverte, peu de conversion","76 % des vues Instagram viennent de personnes qui ne vous suivent pas, mais seulement +32 abonnés en 90 jours. Chaque post doit dire pourquoi s’abonner : une série, un rendez-vous (« chaque samedi, une enquête »)."],["On regarde, on partage peu","10 partages et 77 commentaires pour 15 100 vues sur Facebook. Terminez chaque légende par une question ou par « envoyez à quelqu’un qui construit », et lancez les sondages de l’onglet Sondages."],["LinkedIn parle à vos confrères, pas à vos clients","38 % de l’audience travaille dans l’architecture, 12 % sont architectes, seulement 8 % à Lomé. LinkedIn sert la réputation, les partenariats et le recrutement ; les clients particuliers sont plutôt sur Instagram, Facebook et TikTok."],["Les meilleurs horaires","Instagram indique lundi 18 h–21 h, vendredi 15 h–18 h et samedi 21 h–minuit. Le calendrier publie donc le lundi et le mercredi à 18 h 30, le vendredi à 16 h, les reels le samedi à 21 h, et LinkedIn à 8 h 30."],["Le public","Instagram : 81 % d’hommes, 16 % de 18–24 ans. Un public jeune et masculin, sensible au contenu « culture et histoire » autant qu’au conseil pratique."]],"polls":[{"id":"p1","date":"2027-01-05","net":"Story Instagram","q":"Vous préférez quel contenu ?","opts":["Visite de projet","Enquête archi","Conseil construction"],"why":"Savoir quel format pousser en priorité."},{"id":"p2","date":"2027-01-07","net":"LinkedIn (sondage)","q":"Le principal frein à la construction bioclimatique au Togo ?","opts":["Le coût","Le manque de savoir-faire","L’image des matériaux locaux","La réglementation"],"why":"Lancer la conversation avec vos confrères et trouver des sujets."},{"id":"p3","date":"2027-01-12","net":"Story Instagram","q":"Vous avez un projet de construction ?","opts":["Oui, cette année","Dans 2–3 ans","Non, je suis passionné"],"why":"Mesurer combien d’abonnés sont de futurs clients."},{"id":"p4","date":"2027-01-19","net":"Facebook + story","q":"Quel sujet pour la prochaine enquête ?","opts":["Francis Kéré","Koutammakou","Lomé moderne","Djenné"],"why":"Le public choisit, il revient voir le résultat."},{"id":"p5","date":"2027-01-26","net":"YouTube (communauté)","q":"Quelle durée de vidéo préférez-vous ?","opts":["5 minutes","10–15 minutes","Plus de 20 minutes"],"why":"Caler le format des vidéos longues."},{"id":"p6","date":"2027-02-09","net":"Story Instagram","q":"Terre crue ou béton pour votre maison ?","opts":["Terre crue","Béton","Un mélange des deux"],"why":"Comprendre les a priori sur les matériaux."},{"id":"p7","date":"2027-02-16","net":"Story Instagram","q":"Vous vivez où ?","opts":["Lomé","Ailleurs au Togo","Diaspora"],"why":"Savoir s’il faut plus de contenu diaspora."},{"id":"p8","date":"2027-02-23","net":"LinkedIn (sondage)","q":"Rendu 3D ou illustration pour présenter un projet ?","opts":["Rendu 3D","Illustration","Les deux"],"why":"Relié au post « Deux regards »."}]}</script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('data').textContent);
+const CATS = {Projet:'#C8643C','Savoir-faire':'#0b6e6e',Conseil:'#2B2725',Studio:'#8A7F77',Reel:'#D49A1E',Autre:'#B9A99A'};
+const STATUS = ['Idée','À tourner','À produire','Prêt','Programmé','Publié'];
+const NETS = {instagram:'Instagram',facebook:'Facebook',linkedin:'LinkedIn',tiktok:'TikTok',youtube:'YouTube'};
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v); } for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => { const [y,m,j] = s.split('-').map(Number); return new Date(y, m-1, j); };
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); };
+
+/* ---------- État ---------- */
+const defaults = Object.fromEntries(D.posts.map(p => [p.id, p]));
+let over = {posts:{}, stats:{}, polls:{}};   // modifications enregistrées
+let db = null, mode = 'local';
+const LS = 'calendrier-ubuntu-v1';
+try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) over = Object.assign(over, s); } catch {}
+const allPosts = () => { const m = {...defaults}; for (const [id, p] of Object.entries(over.posts)) { if (p.deleted) delete m[id]; else m[id] = {...(defaults[id] || {}), ...p}; } return Object.values(m).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); };
+const getPost = id => allPosts().find(p => p.id === id);
+
+const pending = {};
+function save(coll, id, body) {
+  over[coll][id] = body;
+  try { localStorage.setItem(LS, JSON.stringify(over)); } catch {}
+  if (!db) return;
+  clearTimeout(pending[coll+id]);
+  pending[coll+id] = setTimeout(async () => {
+    try { $('#sync').textContent = 'Enregistrement…'; await db.collection(coll).doc(id).set(over[coll][id]); $('#sync').textContent = 'Enregistré'; }
+    catch (e) { $('#sync').textContent = e && e.code === 'invalid_argument' ? 'Lecture seule' : 'Hors ligne — gardé sur cet appareil'; }
+  }, 700);
+}
+function savePost(p) { const {...b} = p; save('posts', p.id, b); }
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + b.dataset.v);
+  render();
+});
+
+/* ---------- Calendrier ---------- */
+const now = new Date();
+let cur = now < new Date(2027, 0, 1) ? new Date(2027, 0, 1) : new Date(now.getFullYear(), now.getMonth(), 1);
+const hidden = new Set();
+$('#prev').onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() - 1, 1); render(); };
+$('#next').onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1); render(); };
+$('#today').onclick = () => { cur = new Date(now.getFullYear(), now.getMonth(), 1); render(); };
+$('#newpost').onclick = () => newPost(iso(cur));
+
+function chip(p) {
+  const b = el('button', {class:'ev', draggable:'true', style:`--c:${CATS[p.cat]||CATS.Autre}`, title:`${p.title} — ${p.status}`,
+    onclick: () => openPanel(p.id),
+    ondragstart: e => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; }},
+    el('span', {class:'st s-' + p.status.replace(/ /g, '_')}), el('span', {class:'t'}, p.title), el('span', {class:'h'}, p.time || ''));
+  return b;
+}
+function pollChip(q) {
+  return el('button', {class:'ev poll', style:'--c:var(--teal)', title:'Sondage — ' + q.net, onclick: () => { document.querySelector('nav [data-v=son]').click(); setTimeout(() => document.getElementById('poll-' + q.id)?.scrollIntoView({behavior:'smooth', block:'center'}), 50); }},
+    el('span', {class:'t'}, '📊 ' + q.q));
+}
+function renderCal() {
+  $('#mtitle').textContent = MOIS[cur.getMonth()] + ' ' + cur.getFullYear();
+  const filters = $('#filters'); filters.replaceChildren(...Object.keys(CATS).filter(c => c !== 'Autre').concat(['Sondages']).map(c =>
+    el('button', {class:'chipf', 'aria-pressed': String(!hidden.has(c)), onclick: () => { hidden.has(c) ? hidden.delete(c) : hidden.add(c); render(); }}, c)));
+  $('#legend').replaceChildren(...STATUS.map(s => el('span', {}, el('i', {class:'s-' + s.replace(/ /g, '_')}), s)));
+  const posts = allPosts().filter(p => !hidden.has(p.cat));
+  const byDay = {}; for (const p of posts) (byDay[p.date] ||= []).push(p);
+  const polls = hidden.has('Sondages') ? [] : D.polls; const pollDay = {}; for (const q of polls) (pollDay[q.date] ||= []).push(q);
+  const first = new Date(cur.getFullYear(), cur.getMonth(), 1);
+  const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+  const g = $('#grid'); g.replaceChildren(...['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d => el('div', {class:'dow'}, d)));
+  const ag = $('#agenda'); ag.replaceChildren();
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    if (i === 35 && d.getMonth() !== cur.getMonth()) break;
+    const k = iso(d), inMonth = d.getMonth() === cur.getMonth();
+    const items = (byDay[k] || []).map(chip).concat((pollDay[k] || []).map(pollChip));
+    const cell = el('div', {class:'cell' + (inMonth ? '' : ' out') + (k === iso(now) ? ' today' : '')},
+      el('span', {class:'num'}, d.getDate()),
+      el('button', {class:'add', title:'Ajouter un post', 'aria-label':'Ajouter un post le ' + k, onclick: () => newPost(k)}, '+'), items);
+    cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drop'); });
+    cell.addEventListener('dragleave', () => cell.classList.remove('drop'));
+    cell.addEventListener('drop', e => { e.preventDefault(); cell.classList.remove('drop'); const p = getPost(e.dataTransfer.getData('text/plain')); if (p && p.date !== k) { p.date = k; savePost(p); render(); toast(`« ${p.title} » déplacé au ${d.getDate()} ${MOIS[d.getMonth()]}`); } });
+    g.append(cell);
+    if (inMonth && items.length) ag.append(el('div', {class:'day'}, el('b', {}, d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'})), (byDay[k] || []).map(chip).concat((pollDay[k] || []).map(pollChip))));
+  }
+  if (!ag.children.length) ag.append(el('p', {class:'intro'}, 'Rien de prévu ce mois-ci. Touchez « + Nouveau post ».'));
+}
+
+/* ---------- Panneau d'édition ---------- */
+let openId = null;
+$('#f-cat').append(...Object.keys(CATS).map(c => el('option', {}, c)));
+$('#f-status').append(...STATUS.map(s => el('option', {}, s)));
+const FIELDS = ['title','date','time','timeLi','cat','status','format','ig','li','notes'];
+function openPanel(id) {
+  const p = getPost(id); if (!p) return; openId = id;
+  for (const f of FIELDS) $('#f-' + f).value = p[f] || '';
+  $('#f-nets').replaceChildren(...Object.entries(NETS).map(([k, v]) => el('label', {}, el('input', {type:'checkbox', value:k, checked: (p.nets || []).includes(k) ? '' : false, onchange: commit}), v)));
+  const files = p.files || [];
+  $('#f-slides-wrap').hidden = !files.length;
+  $('#f-count').textContent = files.length + ' visuels · 1080 × 1350 dans le dossier ' + p.dir;
+  $('#f-slides').replaceChildren(...files.map(f => el('img', {src:`s/${p.dir}/${f}`, alt:`${p.title}, visuel ${f}`, loading:'lazy', onclick: e => { $('#zoom img').src = e.target.src; $('#zoom').style.display = 'flex'; }})));
+  $('#panel').classList.add('open');
+}
+$('#zoom').onclick = () => $('#zoom').style.display = 'none';
+function commit() {
+  const p = getPost(openId); if (!p) return;
+  for (const f of FIELDS) p[f] = $('#f-' + f).value;
+  p.nets = [...document.querySelectorAll('#f-nets input:checked')].map(i => i.value);
+  savePost(p); render();
+}
+for (const f of FIELDS) $('#f-' + f).addEventListener(['ig','li','notes','title','format'].includes(f) ? 'input' : 'change', commit);
+$('#close').onclick = () => { $('#panel').classList.remove('open'); openId = null; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#close').click(); $('#zoom').style.display = 'none'; } });
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async e => { e.preventDefault(); try { await navigator.clipboard.writeText($('#' + b.dataset.copy).value); toast('Légende copiée'); } catch { $('#' + b.dataset.copy).select(); toast('Sélectionnée : Ctrl + C pour copier'); } });
+$('#del').onclick = () => { const p = getPost(openId); if (p && confirm(`Supprimer « ${p.title} » ?`)) { save('posts', p.id, {deleted:true}); $('#close').click(); render(); } };
+$('#dup').onclick = () => { const p = getPost(openId); if (!p) return; const id = 'p' + Date.now().toString(36); savePost({...p, id, title: p.title + ' (copie)', status:'Idée'}); render(); openPanel(id); };
+function newPost(date) {
+  const id = 'p' + Date.now().toString(36);
+  savePost({id, date, time:'18:30', timeLi:'08:30', cat:'Projet', format:'Carrousel', title:'Nouveau post', status:'Idée', nets:['instagram','facebook','linkedin'], dir:'', files:[], ig:'', li:'', notes:''});
+  render(); openPanel(id); $('#f-title').select();
+}
+
+/* ---------- Analyse ---------- */
+const MONTHS = ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11','2027-12'];
+const SN = ['instagram','facebook','linkedin','youtube','tiktok','views'];
+const GOAL = {instagram:5000, facebook:2000, linkedin:2500};
+function stat(m) { const b = {...(over.stats[m] || {})}; if (m === '2026-12') for (const x of D.base) if (b[x.net] == null) b[x.net] = x.followers; return b; }
+function renderAna() {
+  $('#basecards').replaceChildren(...D.base.map(b => {
+    const last = MONTHS.map(stat).map(s => s[b.net]).filter(v => v != null).pop();
+    return el('div', {class:'card'}, el('div', {class:'k'}, b.label + ' · abonnés'), el('div', {class:'v'}, Number(last).toLocaleString('fr-FR')),
+      el('div', {class:'d'}, (b.views ? b.views.toLocaleString('fr-FR') + ' vues sur ' + b.period + ' · ' : '') + b.extra),
+      el('div', {class:'bar', title:'Objectif fin 2027 : ' + GOAL[b.net]}, el('i', {style:`width:${Math.min(100, last / GOAL[b.net] * 100)}%`})),
+      el('div', {class:'d', style:'margin-top:4px'}, `Objectif fin 2027 : ${GOAL[b.net].toLocaleString('fr-FR')}`));
+  }));
+  const ps = allPosts(); const cnt = s => ps.filter(p => p.status === s).length;
+  $('#progress').replaceChildren(...[['Posts prévus', ps.length, 'janvier → février'], ['Prêts', cnt('Prêt'), 'visuels et légendes faits'], ['Reels à tourner', cnt('À tourner'), 'chaque samedi à 21 h'], ['Publiés', cnt('Publié'), 'passez le statut à « Publié »']]
+    .map(([k, v, d]) => el('div', {class:'card'}, el('div', {class:'k'}, k), el('div', {class:'v'}, v), el('div', {class:'d'}, d))));
+  $('#stats').replaceChildren(...MONTHS.map(m => { const s = stat(m); const [y, mo] = m.split('-');
+    return el('tr', {}, el('td', {}, MOIS[mo - 1] + ' ' + y), SN.map(n => el('td', {}, el('input', {type:'number', min:'0', inputmode:'numeric', value: s[n] ?? '', 'aria-label': n + ' ' + m,
+      onchange: e => { const b = {...(over.stats[m] || {})}; const v = e.target.value; if (v === '') delete b[n]; else b[n] = Number(v); save('stats', m, b); drawChart(); renderBaseOnly(); }}))));
+  }));
+  drawChart();
+  $('#insights').replaceChildren(...D.insights.map(([t, x]) => el('div', {class:'card'}, el('b', {}, t), x)));
+}
+function renderBaseOnly() { const v = document.querySelector('#v-ana'); if (!v.hidden) { const sc = window.scrollY; renderAna(); window.scrollTo(0, sc); } }
+function drawChart() {
+  const svg = $('#chart'), W = 900, H = 240, L = 50, R = 110, T = 16, B = 30;
+  const series = [['instagram', '#C8643C', 'Instagram'], ['linkedin', '#2B2725', 'LinkedIn'], ['facebook', '#0b6e6e', 'Facebook']];
+  const vals = MONTHS.map(stat); let max = 0; for (const s of vals) for (const [n] of series) if (s[n] > max) max = s[n];
+  max = Math.ceil(Math.max(max, 1000) * 1.15 / 500) * 500;
+  const x = i => L + i * (W - L - R) / (MONTHS.length - 1), y = v => T + (H - T - B) * (1 - v / max);
+  let h = '';
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; h += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E2D9CE"/><text x="${L-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#7A716B">${Math.round(v).toLocaleString('fr-FR')}</text>`; }
+  MONTHS.forEach((m, i) => { const mo = +m.split('-')[1]; h += `<text x="${x(i)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#7A716B">${MOIS[mo-1].slice(0,3)}</text>`; });
+  for (const [n, c, lab] of series) {
+    const pts = vals.map((s, i) => s[n] != null ? [x(i), y(s[n])] : null).filter(Boolean);
+    if (!pts.length) continue;
+    h += `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/>`;
+    h += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${c}"/>`).join('');
+    const lp = pts[pts.length - 1]; h += `<text x="${lp[0]+8}" y="${lp[1]+4}" font-size="12" font-weight="700" fill="${c}">${lab}</text>`;
+  }
+  svg.innerHTML = h;
+}
+
+/* ---------- Sondages ---------- */
+function renderPolls() {
+  $('#polls').replaceChildren(...D.polls.map(q => {
+    const r = over.polls[q.id] || {}; const votes = q.opts.map((_, i) => Number(r['o' + i] || 0)); const tot = votes.reduce((a, b) => a + b, 0);
+    const win = tot ? votes.indexOf(Math.max(...votes)) : -1;
+    const d = parse(q.date);
+    return el('div', {class:'card poll', id:'poll-' + q.id},
+      el('span', {class:'tag' + (tot ? ' done' : '')}, tot ? 'Résultats notés' : 'À publier'), ' ', el('span', {class:'meta'}, d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) + ' · ' + q.net),
+      el('div', {class:'q'}, q.q),
+      q.opts.map((o, i) => el('div', {class:'opt'},
+        el('div', {}, el('span', {style: i === win ? 'font-weight:700' : ''}, o + (i === win ? '  ← gagnant' : '')), el('div', {class:'bar'}, el('i', {style:`width:${tot ? votes[i] / tot * 100 : 0}%`}))),
+        el('input', {type:'number', min:'0', value: r['o' + i] ?? '', placeholder:'votes', 'aria-label':'Votes pour ' + o, onchange: e => { const b = {...(over.polls[q.id] || {})}; b['o' + i] = e.target.value === '' ? null : Number(e.target.value); save('polls', q.id, b); renderPolls(); }}))),
+      el('div', {class:'why'}, 'Pourquoi : ' + q.why),
+      el('button', {class:'btn sm', style:'margin-top:10px', onclick: async () => { const t = q.q + '\n' + q.opts.map(o => '• ' + o).join('\n'); try { await navigator.clipboard.writeText(t); toast('Question copiée'); } catch { toast(t); } }}, 'Copier la question'));
+  }));
+}
+
+function render() { if (!$('#v-cal').hidden) renderCal(); if (!$('#v-ana').hidden) renderAna(); if (!$('#v-son').hidden) renderPolls(); if (openId && !getPost(openId)) $('#close').click(); }
+render();
+$('#sync').textContent = 'Sur cet appareil';
+
+/* ---------- Données partagées (db) ---------- */
+(async () => {
+  if (!window.claude || !claude.use) return;
+  db = await claude.use('db');
+  if (!db) { $('#sync').textContent = 'Sur cet appareil'; return; }
+  $('#sync').textContent = 'Synchronisation…';
+  const timer = setTimeout(() => $('#sync').textContent = 'Données en ligne injoignables — gardées sur cet appareil', 10000);
+  for (const coll of ['posts', 'stats', 'polls']) {
+    db.collection(coll).onSnapshot(snap => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); $('#sync').textContent = 'Synchronisé'; }
+      const m = {}; for (const d of snap.docs) m[d.id] = d.data();
+      // les modifs locales jamais envoyées (mode hors ligne) restent prioritaires
+      over[coll] = {...over[coll], ...m};
+      try { localStorage.setItem(LS, JSON.stringify(over)); } catch {}
+      const active = document.activeElement; const typing = active && active.closest && active.closest('#panel, td, .opt');
+      if (!typing) { render(); if (openId) openPanel(openId); }
+    }, () => { clearTimeout(timer); $('#sync').textContent = 'Sur cet appareil'; });
+  }
+})();
+
+/* ---------- Application de bureau ---------- */
+(async () => {
+  if (!window.claude || !claude.use) return;
+  const desktop = await claude.use('desktop');
+  if (!desktop) return;
+  try {
+    if (desktop.fs || desktop.app) {
+      // icône du dock : tuile terracotta avec une grille de calendrier
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+      x.fillStyle = '#C8643C'; x.beginPath(); x.roundRect(8, 8, 240, 240, 52); x.fill();
+      x.fillStyle = '#FAF7F3'; x.beginPath(); x.roundRect(48, 62, 160, 140, 14); x.fill();
+      x.fillStyle = '#2B2725'; x.fillRect(48, 62, 160, 34); x.fillRect(78, 46, 12, 30); x.fillRect(166, 46, 12, 30);
+      x.fillStyle = '#C8643C'; for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) x.fillRect(62 + k * 36, 108 + r * 30, 22, 18);
+      x.fillStyle = '#2B2725'; x.fillRect(62 + 36 * 2, 108 + 30, 22, 18);
+      try { await desktop.app?.dock?.setIcon?.(c.toDataURL('image/png')); } catch {}
+      if (desktop.notification) {
+        const b = $('#notif'); b.hidden = false;
+        b.onclick = () => { localStorage.setItem(LS + '-rappels', '1'); b.textContent = 'Rappels activés'; remind(desktop, true); };
+        if (localStorage.getItem(LS + '-rappels')) { b.textContent = 'Rappels activés'; remind(desktop, false); }
+      }
+      return;
+    }
+    const st = await desktop.install?.state?.();
+    const b = $('#install');
+    if (st === 'available') { b.hidden = false; b.onclick = async () => { try { await desktop.install.request(); } catch {} }; }
+    else if (st === 'installed' && desktop.install.open) { b.hidden = false; b.textContent = 'Ouvrir l’application'; b.onclick = () => desktop.install.open(); }
+  } catch {}
+})();
+function remind(desktop, force) {
+  const k = iso(new Date()); const today = allPosts().filter(p => p.date === k && p.status !== 'Publié');
+  const polls = D.polls.filter(q => q.date === k);
+  if (!today.length && !polls.length) { if (force) toast('Rien à publier aujourd’hui'); return; }
+  if (!force && localStorage.getItem(LS + '-vu') === k) return;
+  localStorage.setItem(LS + '-vu', k);
+  const body = today.map(p => `${p.time} — ${p.title} (${p.status})`).concat(polls.map(q => 'Sondage : ' + q.q)).join('\n');
+  try { desktop.notification.show({title: 'À publier aujourd’hui', body}); } catch {}
+}
+})();
+</script>
+</body>
+</html>

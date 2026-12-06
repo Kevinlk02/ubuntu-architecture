@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier Ubuntu</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FAF7F3;--paper2:#F2ECE4;--ink:#2B2725;--mute:#7A716B;--line:#E2D9CE;--terra:#C8643C;--terraDk:#9E4526;--peach:#E7C7B2;--sand:#EDE3D6;--teal:#0b6e6e;--ochre:#D49A1E;--ok:#3E7C4F}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand small{font:700 10px Archivo;letter-spacing:.18em;color:var(--mute)}
+.brand b{font:900 20px Archivo;letter-spacing:-.02em}
+nav{display:flex;gap:4px;background:var(--paper2);padding:4px;border-radius:10px}
+nav button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--mute)}
+nav button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0001}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn.pri:hover{background:var(--terraDk)}
+.btn.sm{padding:4px 9px;font-size:13px}
+#sync{font-size:12px;color:var(--mute)}
+main{padding:20px 24px 60px;max-width:1400px;margin:0 auto}
+.view[hidden]{display:none}
+/* Calendrier */
+.calbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.calbar h2{font:900 30px Archivo;letter-spacing:-.03em;margin:0 8px 0 0;text-transform:capitalize;min-width:230px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chipf{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:13px}
+.chipf[aria-pressed=false]{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:#fff;border-radius:4px}
+.dow{font:700 11px Archivo;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper2)}
+.cell{min-width:0;min-height:118px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;position:relative}
+.cell.out{background:var(--paper)}
+.cell.out .num{opacity:.35}
+.cell.today .num{background:var(--ink);color:#fff;border-radius:99px;padding:0 7px}
+.cell.drop{background:#FBEDE5;outline:2px dashed var(--terra);outline-offset:-3px}
+.num{font:700 12px Archivo;align-self:flex-start}
+.add{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--mute);opacity:0;font-size:18px;line-height:1;padding:2px 6px;border-radius:5px}
+.cell:hover .add{opacity:1}.add:hover{background:var(--paper2)}
+.ev{display:flex;align-items:center;gap:6px;border:0;text-align:left;width:100%;background:var(--sand);border-left:4px solid var(--c);border-radius:5px;padding:4px 6px;font-size:12.5px;line-height:1.25;cursor:grab}
+.ev:hover{filter:brightness(.97)}
+.ev .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ev .h{color:var(--mute);font-variant-numeric:tabular-nums;font-size:11.5px}
+.ev .st{width:8px;height:8px;border-radius:99px;flex:none}
+.ev.poll{background:#fff;border:1px dashed var(--line);border-left:4px solid var(--teal);cursor:pointer}
+.agenda{display:none}
+/* Statuts */
+.s-Idée{background:#BDB4AC}.s-À_tourner{background:var(--ochre)}.s-À_produire{background:#E08A5A}.s-Prêt{background:var(--teal)}.s-Programmé{background:#4466AA}.s-Publié{background:var(--ok)}
+/* Panneau */
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 40px #0002;z-index:20;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+#panel.open{transform:none}
+.ph{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.ph input{flex:1;border:0;font:900 24px Archivo;letter-spacing:-.02em;padding:2px 0;min-width:0;background:none}
+.ph input:focus{outline:none;border-bottom:2px solid var(--terra)}
+.pb{overflow:auto;padding:16px 20px 30px;display:flex;flex-direction:column;gap:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font:700 11px Archivo;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+label.f input,label.f select,label.f textarea{font:14px Inter;letter-spacing:0;text-transform:none;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff}
+label.f textarea{min-height:120px;resize:vertical;line-height:1.45}
+.nets{display:flex;gap:6px;flex-wrap:wrap}
+.nets label{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
+.nets input{accent-color:var(--terra)}
+.slides{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.slides img{height:190px;border-radius:4px;border:1px solid var(--line);flex:none;cursor:zoom-in}
+.caphead{display:flex;align-items:center;justify-content:space-between}
+.danger{color:#A33;border-color:#E9C9C9}
+#zoom{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}
+#zoom img{max-height:92vh;max-width:92vw}
+/* Analyse */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.card .k{font:700 11px Archivo;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.card .v{font:900 40px Archivo;letter-spacing:-.03em;margin:4px 0}
+.card .d{font-size:13px;color:var(--mute)}
+h3{font:900 22px Archivo;letter-spacing:-.02em;margin:26px 0 12px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.ins .card b{display:block;font:800 16px Archivo;margin-bottom:6px}
+.ins .card{border-left:4px solid var(--terra)}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font:700 11px Archivo;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--paper2)}
+td input{width:90px;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.chart{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px}
+.progress{display:flex;gap:14px;flex-wrap:wrap}
+.bar{height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--terra)}
+/* Sondages */
+.polls{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.poll .q{font:800 18px Archivo;letter-spacing:-.01em;margin:6px 0 4px}
+.poll .meta{font-size:12.5px;color:var(--mute)}
+.opt{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.opt .bar{margin-top:3px}
+.opt input{border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%}
+.poll .why{font-size:13px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--mute)}
+.tag{display:inline-block;font:700 10.5px Archivo;letter-spacing:.12em;text-transform:uppercase;background:var(--paper2);border-radius:5px;padding:3px 7px}
+.tag.done{background:#DDEEDF;color:var(--ok)}
+.intro{max-width:780px;color:var(--mute);margin:0 0 16px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+#toast.on{opacity:1}
+@media (max-width:760px){
+  header{padding:10px 14px}main{padding:14px}
+  .grid{display:none}.agenda{display:flex;flex-direction:column;gap:8px}
+  .agenda .day{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+  .agenda .day>b{font:800 13px Archivo;display:block;margin-bottom:6px;text-transform:capitalize}
+  .agenda .ev{margin-bottom:4px;font-size:14px;padding:7px 8px}
+  .calbar h2{font-size:24px;min-width:0}
+  .row3{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><small>KEVIN KOUAWO — UBUNTU ARCHITECTURE</small><b>Calendrier éditorial</b></div>
+  <nav role="tablist">
+    <button role="tab" data-v="cal" aria-selected="true">Calendrier</button>
+    <button role="tab" data-v="ana" aria-selected="false">Analyse</button>
+    <button role="tab" data-v="son" aria-selected="false">Sondages</button>
+  </nav>
+  <span class="sp"></span>
+  <span id="sync">Chargement…</span>
+  <button class="btn" id="notif" hidden>Activer les rappels</button>
+  <button class="btn pri" id="install" hidden>Installer comme application</button>
+</header>
+<main>
+  <section class="view" id="v-cal">
+    <div class="calbar">
+      <button class="btn" id="prev" aria-label="Mois précédent">←</button>
+      <h2 id="mtitle"></h2>
+      <button class="btn" id="next" aria-label="Mois suivant">→</button>
+      <button class="btn" id="today">Aujourd’hui</button>
+      <span class="sp"></span>
+      <button class="btn pri" id="newpost">+ Nouveau post</button>
+    </div>
+    <div class="calbar">
+      <div class="filters" id="filters"></div>
+      <span class="sp"></span>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="agenda" id="agenda"></div>
+  </section>
+
+  <section class="view" id="v-ana" hidden>
+    <p class="intro">Point de départ relevé sur vos captures d’écran du 6 décembre 2026, puis vos relevés mensuels. Notez chaque début de mois vos abonnés et vos vues : la courbe et l’avancement vers les objectifs 2027 se mettent à jour.</p>
+    <div class="cards" id="basecards"></div>
+    <h3>Avancement du calendrier</h3>
+    <div class="cards" id="progress"></div>
+    <h3>Relevés mensuels</h3>
+    <table><thead><tr><th>Mois</th><th>Instagram</th><th>Facebook</th><th>LinkedIn</th><th>YouTube</th><th>TikTok</th><th>Vues du mois (total)</th></tr></thead><tbody id="stats"></tbody></table>
+    <div class="chart"><svg id="chart" viewBox="0 0 900 240" width="100%" role="img" aria-label="Évolution des abonnés"></svg></div>
+    <h3>Ce que vos chiffres disent</h3>
+    <div class="ins" id="insights"></div>
+  </section>
+
+  <section class="view" id="v-son" hidden>
+    <p class="intro">Huit sondages répartis sur janvier et février pour savoir ce que votre public aime, d’où il vient et ce qu’il attend. Publiez-le à la date indiquée, puis notez les votes ici (en pourcentage ou en nombre) : le gagnant oriente les prochains posts.</p>
+    <div class="polls" id="polls"></div>
+  </section>
+</main>
+
+<aside id="panel" aria-label="Détail du post">
+  <div class="ph">
+    <input id="f-title" aria-label="Titre">
+    <button class="btn" id="close" aria-label="Fermer">✕</button>
+  </div>
+  <div class="pb">
+    <div class="row3">
+      <label class="f">Date<input type="date" id="f-date"></label>
+      <label class="f">Heure<input type="time" id="f-time"></label>
+      <label class="f">LinkedIn<input type="time" id="f-timeLi"></label>
+    </div>
+    <div class="row">
+      <label class="f">Catégorie<select id="f-cat"></select></label>
+      <label class="f">Statut<select id="f-status"></select></label>
+    </div>
+    <label class="f">Format<input id="f-format"></label>
+    <div><div class="f" style="font:700 11px Archivo;letter-spacing:.12em;color:var(--mute);margin-bottom:6px">RÉSEAUX</div><div class="nets" id="f-nets"></div></div>
+    <div id="f-slides-wrap"><div class="caphead"><span class="f" style="font:700 11px Archivo;letter-spacing:.12em;color:var(--mute)">VISUELS</span><span id="f-count" style="font-size:12px;color:var(--mute)"></span></div><div class="slides" id="f-slides"></div></div>
+    <label class="f"><span class="caphead">Légende Instagram · Facebook · TikTok <button class="btn sm" data-copy="f-ig">Copier</button></span><textarea id="f-ig"></textarea></label>
+    <label class="f"><span class="caphead">Légende LinkedIn <button class="btn sm" data-copy="f-li">Copier</button></span><textarea id="f-li"></textarea></label>
+    <label class="f">Notes de tournage / idées<textarea id="f-notes" style="min-height:80px"></textarea></label>
+    <div style="display:flex;gap:8px"><button class="btn danger" id="del">Supprimer</button><span class="sp"></span><button class="btn" id="dup">Dupliquer</button></div>
+  </div>
+</aside>
+<div id="zoom"><img alt=""></div>
+<div id="toast" role="status"></div>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('data').textContent);
+const CATS = {Projet:'#C8643C','Savoir-faire':'#0b6e6e',Conseil:'#2B2725',Studio:'#8A7F77',Reel:'#D49A1E',Autre:'#B9A99A'};
+const STATUS = ['Idée','À tourner','À produire','Prêt','Programmé','Publié'];
+const NETS = {instagram:'Instagram',facebook:'Facebook',linkedin:'LinkedIn',tiktok:'TikTok',youtube:'YouTube'};
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v); } for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => { const [y,m,j] = s.split('-').map(Number); return new Date(y, m-1, j); };
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); };
+
+/* ---------- État ---------- */
+const defaults = Object.fromEntries(D.posts.map(p => [p.id, p]));
+let over = {posts:{}, stats:{}, polls:{}};   // modifications enregistrées
+let db = null, mode = 'local';
+const LS = 'calendrier-ubuntu-v1';
+try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) over = Object.assign(over, s); } catch {}
+const allPosts = () => { const m = {...defaults}; for (const [id, p] of Object.entries(over.posts)) { if (p.deleted) delete m[id]; else m[id] = {...(defaults[id] || {}), ...p}; } return Object.values(m).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); };
+const getPost = id => allPosts().find(p => p.id === id);
+
+const pending = {};
+function save(coll, id, body) {
+  over[coll][id] = body;
+  try { localStorage.setItem(LS, JSON.stringify(over)); } catch {}
+  if (!db) return;
+  clearTimeout(pending[coll+id]);
+  pending[coll+id] = setTimeout(async () => {
+    try { $('#sync').textContent = 'Enregistrement…'; await db.collection(coll).doc(id).set(over[coll][id]); $('#sync').textContent = 'Enregistré'; }
+    catch (e) { $('#sync').textContent = e && e.code === 'invalid_argument' ? 'Lecture seule' : 'Hors ligne — gardé sur cet appareil'; }
+  }, 700);
+}
+function savePost(p) { const {...b} = p; save('posts', p.id, b); }
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + b.dataset.v);
+  render();
+});
+
+/* ---------- Calendrier ---------- */
+const now = new Date();
+let cur = now < new Date(2027, 0, 1) ? new Date(2027, 0, 1) : new Date(now.getFullYear(), now.getMonth(), 1);
+const hidden = new Set();
+$('#prev').onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() - 1, 1); render(); };
+$('#next').onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1); render(); };
+$('#today').onclick = () => { cur = new Date(now.getFullYear(), now.getMonth(), 1); render(); };
+$('#newpost').onclick = () => newPost(iso(cur));
+
+function chip(p) {
+  const b = el('button', {class:'ev', draggable:'true', style:`--c:${CATS[p.cat]||CATS.Autre}`, title:`${p.title} — ${p.status}`,
+    onclick: () => openPanel(p.id),
+    ondragstart: e => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; }},
+    el('span', {class:'st s-' + p.status.replace(/ /g, '_')}), el('span', {class:'t'}, p.title), el('span', {class:'h'}, p.time || ''));
+  return b;
+}
+function pollChip(q) {
+  return el('button', {class:'ev poll', style:'--c:var(--teal)', title:'Sondage — ' + q.net, onclick: () => { document.querySelector('nav [data-v=son]').click(); setTimeout(() => document.getElementById('poll-' + q.id)?.scrollIntoView({behavior:'smooth', block:'center'}), 50); }},
+    el('span', {class:'t'}, '📊 ' + q.q));
+}
+function renderCal() {
+  $('#mtitle').textContent = MOIS[cur.getMonth()] + ' ' + cur.getFullYear();
+  const filters = $('#filters'); filters.replaceChildren(...Object.keys(CATS).filter(c => c !== 'Autre').concat(['Sondages']).map(c =>
+    el('button', {class:'chipf', 'aria-pressed': String(!hidden.has(c)), onclick: () => { hidden.has(c) ? hidden.delete(c) : hidden.add(c); render(); }}, c)));
+  $('#legend').replaceChildren(...STATUS.map(s => el('span', {}, el('i', {class:'s-' + s.replace(/ /g, '_')}), s)));
+  const posts = allPosts().filter(p => !hidden.has(p.cat));
+  const byDay = {}; for (const p of posts) (byDay[p.date] ||= []).push(p);
+  const polls = hidden.has('Sondages') ? [] : D.polls; const pollDay = {}; for (const q of polls) (pollDay[q.date] ||= []).push(q);
+  const first = new Date(cur.getFullYear(), cur.getMonth(), 1);
+  const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+  const g = $('#grid'); g.replaceChildren(...['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d => el('div', {class:'dow'}, d)));
+  const ag = $('#agenda'); ag.replaceChildren();
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    if (i === 35 && d.getMonth() !== cur.getMonth()) break;
+    const k = iso(d), inMonth = d.getMonth() === cur.getMonth();
+    const items = (byDay[k] || []).map(chip).concat((pollDay[k] || []).map(pollChip));
+    const cell = el('div', {class:'cell' + (inMonth ? '' : ' out') + (k === iso(now) ? ' today' : '')},
+      el('span', {class:'num'}, d.getDate()),
+      el('button', {class:'add', title:'Ajouter un post', 'aria-label':'Ajouter un post le ' + k, onclick: () => newPost(k)}, '+'), items);
+    cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drop'); });
+    cell.addEventListener('dragleave', () => cell.classList.remove('drop'));
+    cell.addEventListener('drop', e => { e.preventDefault(); cell.classList.remove('drop'); const p = getPost(e.dataTransfer.getData('text/plain')); if (p && p.date !== k) { p.date = k; savePost(p); render(); toast(`« ${p.title} » déplacé au ${d.getDate()} ${MOIS[d.getMonth()]}`); } });
+    g.append(cell);
+    if (inMonth && items.length) ag.append(el('div', {class:'day'}, el('b', {}, d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'})), (byDay[k] || []).map(chip).concat((pollDay[k] || []).map(pollChip))));
+  }
+  if (!ag.children.length) ag.append(el('p', {class:'intro'}, 'Rien de prévu ce mois-ci. Touchez « + Nouveau post ».'));
+}
+
+/* ---------- Panneau d'édition ---------- */
+let openId = null;
+$('#f-cat').append(...Object.keys(CATS).map(c => el('option', {}, c)));
+$('#f-status').append(...STATUS.map(s => el('option', {}, s)));
+const FIELDS = ['title','date','time','timeLi','cat','status','format','ig','li','notes'];
+function openPanel(id) {
+  const p = getPost(id); if (!p) return; openId = id;
+  for (const f of FIELDS) $('#f-' + f).value = p[f] || '';
+  $('#f-nets').replaceChildren(...Object.entries(NETS).map(([k, v]) => el('label', {}, el('input', {type:'checkbox', value:k, checked: (p.nets || []).includes(k) ? '' : false, onchange: commit}), v)));
+  const files = p.files || [];
+  $('#f-slides-wrap').hidden = !files.length;
+  $('#f-count').textContent = files.length + ' visuels · 1080 × 1350 dans le dossier ' + p.dir;
+  $('#f-slides').replaceChildren(...files.map(f => el('img', {src:`s/${p.dir}/${f}`, alt:`${p.title}, visuel ${f}`, loading:'lazy', onclick: e => { $('#zoom img').src = e.target.src; $('#zoom').style.display = 'flex'; }})));
+  $('#panel').classList.add('open');
+}
+$('#zoom').onclick = () => $('#zoom').style.display = 'none';
+function commit() {
+  const p = getPost(openId); if (!p) return;
+  for (const f of FIELDS) p[f] = $('#f-' + f).value;
+  p.nets = [...document.querySelectorAll('#f-nets input:checked')].map(i => i.value);
+  savePost(p); render();
+}
+for (const f of FIELDS) $('#f-' + f).addEventListener(['ig','li','notes','title','format'].includes(f) ? 'input' : 'change', commit);
+$('#close').onclick = () => { $('#panel').classList.remove('open'); openId = null; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#close').click(); $('#zoom').style.display = 'none'; } });
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async e => { e.preventDefault(); try { await navigator.clipboard.writeText($('#' + b.dataset.copy).value); toast('Légende copiée'); } catch { $('#' + b.dataset.copy).select(); toast('Sélectionnée : Ctrl + C pour copier'); } });
+$('#del').onclick = () => { const p = getPost(openId); if (p && confirm(`Supprimer « ${p.title} » ?`)) { save('posts', p.id, {deleted:true}); $('#close').click(); render(); } };
+$('#dup').onclick = () => { const p = getPost(openId); if (!p) return; const id = 'p' + Date.now().toString(36); savePost({...p, id, title: p.title + ' (copie)', status:'Idée'}); render(); openPanel(id); };
+function newPost(date) {
+  const id = 'p' + Date.now().toString(36);
+  savePost({id, date, time:'18:30', timeLi:'08:30', cat:'Projet', format:'Carrousel', title:'Nouveau post', status:'Idée', nets:['instagram','facebook','linkedin'], dir:'', files:[], ig:'', li:'', notes:''});
+  render(); openPanel(id); $('#f-title').select();
+}
+
+/* ---------- Analyse ---------- */
+const MONTHS = ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11','2027-12'];
+const SN = ['instagram','facebook','linkedin','youtube','tiktok','views'];
+const GOAL = {instagram:5000, facebook:2000, linkedin:2500};
+function stat(m) { const b = {...(over.stats[m] || {})}; if (m === '2026-12') for (const x of D.base) if (b[x.net] == null) b[x.net] = x.followers; return b; }
+function renderAna() {
+  $('#basecards').replaceChildren(...D.base.map(b => {
+    const last = MONTHS.map(stat).map(s => s[b.net]).filter(v => v != null).pop();
+    return el('div', {class:'card'}, el('div', {class:'k'}, b.label + ' · abonnés'), el('div', {class:'v'}, Number(last).toLocaleString('fr-FR')),
+      el('div', {class:'d'}, (b.views ? b.views.toLocaleString('fr-FR') + ' vues sur ' + b.period + ' · ' : '') + b.extra),
+      el('div', {class:'bar', title:'Objectif fin 2027 : ' + GOAL[b.net]}, el('i', {style:`width:${Math.min(100, last / GOAL[b.net] * 100)}%`})),
+      el('div', {class:'d', style:'margin-top:4px'}, `Objectif fin 2027 : ${GOAL[b.net].toLocaleString('fr-FR')}`));
+  }));
+  const ps = allPosts(); const cnt = s => ps.filter(p => p.status === s).length;
+  $('#progress').replaceChildren(...[['Posts prévus', ps.length, 'janvier → février'], ['Prêts', cnt('Prêt'), 'visuels et légendes faits'], ['Reels à tourner', cnt('À tourner'), 'chaque samedi à 21 h'], ['Publiés', cnt('Publié'), 'passez le statut à « Publié »']]
+    .map(([k, v, d]) => el('div', {class:'card'}, el('div', {class:'k'}, k), el('div', {class:'v'}, v), el('div', {class:'d'}, d))));
+  $('#stats').replaceChildren(...MONTHS.map(m => { const s = stat(m); const [y, mo] = m.split('-');
+    return el('tr', {}, el('td', {}, MOIS[mo - 1] + ' ' + y), SN.map(n => el('td', {}, el('input', {type:'number', min:'0', inputmode:'numeric', value: s[n] ?? '', 'aria-label': n + ' ' + m,
+      onchange: e => { const b = {...(over.stats[m] || {})}; const v = e.target.value; if (v === '') delete b[n]; else b[n] = Number(v); save('stats', m, b); drawChart(); renderBaseOnly(); }}))));
+  }));
+  drawChart();
+  $('#insights').replaceChildren(...D.insights.map(([t, x]) => el('div', {class:'card'}, el('b', {}, t), x)));
+}
+function renderBaseOnly() { const v = document.querySelector('#v-ana'); if (!v.hidden) { const sc = window.scrollY; renderAna(); window.scrollTo(0, sc); } }
+function drawChart() {
+  const svg = $('#chart'), W = 900, H = 240, L = 50, R = 110, T = 16, B = 30;
+  const series = [['instagram', '#C8643C', 'Instagram'], ['linkedin', '#2B2725', 'LinkedIn'], ['facebook', '#0b6e6e', 'Facebook']];
+  const vals = MONTHS.map(stat); let max = 0; for (const s of vals) for (const [n] of series) if (s[n] > max) max = s[n];
+  max = Math.ceil(Math.max(max, 1000) * 1.15 / 500) * 500;
+  const x = i => L + i * (W - L - R) / (MONTHS.length - 1), y = v => T + (H - T - B) * (1 - v / max);
+  let h = '';
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; h += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E2D9CE"/><text x="${L-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#7A716B">${Math.round(v).toLocaleString('fr-FR')}</text>`; }
+  MONTHS.forEach((m, i) => { const mo = +m.split('-')[1]; h += `<text x="${x(i)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#7A716B">${MOIS[mo-1].slice(0,3)}</text>`; });
+  for (const [n, c, lab] of series) {
+    const pts = vals.map((s, i) => s[n] != null ? [x(i), y(s[n])] : null).filter(Boolean);
+    if (!pts.length) continue;
+    h += `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/>`;
+    h += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${c}"/>`).join('');
+    const lp = pts[pts.length - 1]; h += `<text x="${lp[0]+8}" y="${lp[1]+4}" font-size="12" font-weight="700" fill="${c}">${lab}</text>`;
+  }
+  svg.innerHTML = h;
+}
+
+/* ---------- Sondages ---------- */
+function renderPolls() {
+  $('#polls').replaceChildren(...D.polls.map(q => {
+    const r = over.polls[q.id] || {}; const votes = q.opts.map((_, i) => Number(r['o' + i] || 0)); const tot = votes.reduce((a, b) => a + b, 0);
+    const win = tot ? votes.indexOf(Math.max(...votes)) : -1;
+    const d = parse(q.date);
+    return el('div', {class:'card poll', id:'poll-' + q.id},
+      el('span', {class:'tag' + (tot ? ' done' : '')}, tot ? 'Résultats notés' : 'À publier'), ' ', el('span', {class:'meta'}, d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) + ' · ' + q.net),
+      el('div', {class:'q'}, q.q),
+      q.opts.map((o, i) => el('div', {class:'opt'},
+        el('div', {}, el('span', {style: i === win ? 'font-weight:700' : ''}, o + (i === win ? '  ← gagnant' : '')), el('div', {class:'bar'}, el('i', {style:`width:${tot ? votes[i] / tot * 100 : 0}%`}))),
+        el('input', {type:'number', min:'0', value: r['o' + i] ?? '', placeholder:'votes', 'aria-label':'Votes pour ' + o, onchange: e => { const b = {...(over.polls[q.id] || {})}; b['o' + i] = e.target.value === '' ? null : Number(e.target.value); save('polls', q.id, b); renderPolls(); }}))),
+      el('div', {class:'why'}, 'Pourquoi : ' + q.why),
+      el('button', {class:'btn sm', style:'margin-top:10px', onclick: async () => { const t = q.q + '\n' + q.opts.map(o => '• ' + o).join('\n'); try { await navigator.clipboard.writeText(t); toast('Question copiée'); } catch { toast(t); } }}, 'Copier la question'));
+  }));
+}
+
+function render() { if (!$('#v-cal').hidden) renderCal(); if (!$('#v-ana').hidden) renderAna(); if (!$('#v-son').hidden) renderPolls(); if (openId && !getPost(openId)) $('#close').click(); }
+render();
+$('#sync').textContent = 'Sur cet appareil';
+
+/* ---------- Données partagées (db) ---------- */
+(async () => {
+  if (!window.claude || !claude.use) return;
+  db = await claude.use('db');
+  if (!db) { $('#sync').textContent = 'Sur cet appareil'; return; }
+  $('#sync').textContent = 'Synchronisation…';
+  const timer = setTimeout(() => $('#sync').textContent = 'Données en ligne injoignables — gardées sur cet appareil', 10000);
+  for (const coll of ['posts', 'stats', 'polls']) {
+    db.collection(coll).onSnapshot(snap => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); $('#sync').textContent = 'Synchronisé'; }
+      const m = {}; for (const d of snap.docs) m[d.id] = d.data();
+      // les modifs locales jamais envoyées (mode hors ligne) restent prioritaires
+      over[coll] = {...over[coll], ...m};
+      try { localStorage.setItem(LS, JSON.stringify(over)); } catch {}
+      const active = document.activeElement; const typing = active && active.closest && active.closest('#panel, td, .opt');
+      if (!typing) { render(); if (openId) openPanel(openId); }
+    }, () => { clearTimeout(timer); $('#sync').textContent = 'Sur cet appareil'; });
+  }
+})();
+
+/* ---------- Application de bureau ---------- */
+(async () => {
+  if (!window.claude || !claude.use) return;
+  const desktop = await claude.use('desktop');
+  if (!desktop) return;
+  try {
+    if (desktop.fs || desktop.app) {
+      // icône du dock : tuile terracotta avec une grille de calendrier
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+      x.fillStyle = '#C8643C'; x.beginPath(); x.roundRect(8, 8, 240, 240, 52); x.fill();
+      x.fillStyle = '#FAF7F3'; x.beginPath(); x.roundRect(48, 62, 160, 140, 14); x.fill();
+      x.fillStyle = '#2B2725'; x.fillRect(48, 62, 160, 34); x.fillRect(78, 46, 12, 30); x.fillRect(166, 46, 12, 30);
+      x.fillStyle = '#C8643C'; for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) x.fillRect(62 + k * 36, 108 + r * 30, 22, 18);
+      x.fillStyle = '#2B2725'; x.fillRect(62 + 36 * 2, 108 + 30, 22, 18);
+      try { await desktop.app?.dock?.setIcon?.(c.toDataURL('image/png')); } catch {}
+      if (desktop.notification) {
+        const b = $('#notif'); b.hidden = false;
+        b.onclick = () => { localStorage.setItem(LS + '-rappels', '1'); b.textContent = 'Rappels activés'; remind(desktop, true); };
+        if (localStorage.getItem(LS + '-rappels')) { b.textContent = 'Rappels activés'; remind(desktop, false); }
+      }
+      return;
+    }
+    const st = await desktop.install?.state?.();
+    const b = $('#install');
+    if (st === 'available') { b.hidden = false; b.onclick = async () => { try { await desktop.install.request(); } catch {} }; }
+    else if (st === 'installed' && desktop.install.open) { b.hidden = false; b.textContent = 'Ouvrir l’application'; b.onclick = () => desktop.install.open(); }
+  } catch {}
+})();
+function remind(desktop, force) {
+  const k = iso(new Date()); const today = allPosts().filter(p => p.date === k && p.status !== 'Publié');
+  const polls = D.polls.filter(q => q.date === k);
+  if (!today.length && !polls.length) { if (force) toast('Rien à publier aujourd’hui'); return; }
+  if (!force && localStorage.getItem(LS + '-vu') === k) return;
+  localStorage.setItem(LS + '-vu', k);
+  const body = today.map(p => `${p.time} — ${p.title} (${p.status})`).concat(polls.map(q => 'Sondage : ' + q.q)).join('\n');
+  try { desktop.notification.show({title: 'À publier aujourd’hui', body}); } catch {}
+}
+})();
+</script>
+</body>
+</html>
